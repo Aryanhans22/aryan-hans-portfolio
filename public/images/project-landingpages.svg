@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#0B0B0E"/>
+  <rect x="28" y="24" width="744" height="452" rx="18" fill="#141318" stroke="#FFFFFF" stroke-opacity="0.14"/>
+  <rect x="28" y="24" width="744" height="40" rx="18" fill="#0E0D11"/>
+  <circle cx="54" cy="44" r="5.5" fill="#EF4444" fill-opacity="0.8"/>
+  <circle cx="74" cy="44" r="5.5" fill="#F59E0B" fill-opacity="0.8"/>
+  <circle cx="94" cy="44" r="5.5" fill="#10B981" fill-opacity="0.8"/>
+  <rect x="200" y="34" width="400" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.06"/>
+  <text x="400" y="48" text-anchor="middle" fill="#94A3B8" font-family="monospace" font-size="11">landing.therahulawasthi.com/landing-page-vsl-2/</text>
+  <!-- Centered VSL Layout -->
+  <rect x="250" y="84" width="300" height="24" rx="12" fill="#F5B800" fill-opacity="0.22" stroke="#F5B800" stroke-opacity="0.5"/>
+  <text x="400" y="100" text-anchor="middle" fill="#FDE047" font-family="sans-serif" font-size="11" font-weight="700">30+ FUNNELS &amp; LANDING PAGES DELIVERED</text>
+  <text x="400" y="138" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="22" font-weight="700">High-Converting VSL &amp; Webinar Funnels</text>
+  <!-- Video Player Mockup -->
+  <rect x="130" y="160" width="540" height="210" rx="14" fill="#0B0B0E" stroke="#EA580C" stroke-opacity="0.4"/>
+  <circle cx="400" cy="265" r="32" fill="#F5B800" fill-opacity="0.9"/>
+  <path d="M392 251L416 265L392 279V251Z" fill="#FFFFFF"/>
+  <!-- CTA + GHL Form -->
+  <rect x="180" y="390" width="210" height="44" rx="10" fill="#F5B800"/>
+  <text x="285" y="417" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="13" font-weight="600">Reserve Webinar Seat</text>
+  <rect x="410" y="390" width="210" height="44" rx="10" fill="#EA580C" fill-opacity="0.18" stroke="#EA580C" stroke-opacity="0.5"/>
+  <text x="515" y="417" text-anchor="middle" fill="#FDBA74" font-family="sans-serif" font-size="13" font-weight="600">GHL Automated Follow-up</text>
+</svg>

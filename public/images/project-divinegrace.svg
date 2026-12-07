@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#0B0B0E"/>
+  <rect x="28" y="24" width="744" height="452" rx="18" fill="#141318" stroke="#FFFFFF" stroke-opacity="0.14"/>
+  <rect x="28" y="24" width="744" height="40" rx="18" fill="#0E0D11"/>
+  <circle cx="54" cy="44" r="5.5" fill="#EF4444" fill-opacity="0.8"/>
+  <circle cx="74" cy="44" r="5.5" fill="#F59E0B" fill-opacity="0.8"/>
+  <circle cx="94" cy="44" r="5.5" fill="#10B981" fill-opacity="0.8"/>
+  <rect x="220" y="34" width="360" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.06"/>
+  <text x="400" y="48" text-anchor="middle" fill="#94A3B8" font-family="monospace" font-size="11">store.divinegraceindia.com · divinegraceindia.com</text>
+  <!-- Left WooCommerce Store panel -->
+  <rect x="54" y="88" width="420" height="362" rx="14" fill="#FFFFFF" fill-opacity="0.035" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <text x="74" y="118" fill="#F8FAFC" font-family="sans-serif" font-size="15" font-weight="700">WooCommerce Storefront</text>
+  <rect x="74" y="136" width="180" height="136" rx="10" fill="#F5B800" fill-opacity="0.12" stroke="#F5B800" stroke-opacity="0.3"/>
+  <rect x="274" y="136" width="180" height="136" rx="10" fill="#EA580C" fill-opacity="0.12" stroke="#EA580C" stroke-opacity="0.3"/>
+  <rect x="92" y="156" width="144" height="66" rx="8" fill="#FFFFFF" fill-opacity="0.08"/>
+  <rect x="292" y="156" width="144" height="66" rx="8" fill="#FFFFFF" fill-opacity="0.08"/>
+  <rect x="92" y="234" width="90" height="10" rx="5" fill="#F8FAFC" fill-opacity="0.75"/>
+  <rect x="292" y="234" width="90" height="10" rx="5" fill="#F8FAFC" fill-opacity="0.75"/>
+  <rect x="74" y="292" width="380" height="136" rx="10" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.08"/>
+  <text x="94" y="322" fill="#EA580C" font-family="sans-serif" font-size="12" font-weight="600">Cart · Checkout · Payment Gateway</text>
+  <rect x="94" y="340" width="340" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.05"/>
+  <rect x="94" y="376" width="160" height="32" rx="8" fill="#F5B800"/>
+  <!-- Right Booking & Automation panel -->
+  <rect x="494" y="88" width="252" height="362" rx="14" fill="#FFFFFF" fill-opacity="0.035" stroke="#EA580C" stroke-opacity="0.3"/>
+  <text x="514" y="118" fill="#F8FAFC" font-family="sans-serif" font-size="14" font-weight="700">Companion &amp; CRM Flow</text>
+  <rect x="514" y="142" width="212" height="64" rx="10" fill="#EA580C" fill-opacity="0.14"/>
+  <text x="530" y="170" fill="#FDBA74" font-family="sans-serif" font-size="12" font-weight="600">Topmate Booking</text>
+  <text x="530" y="188" fill="#94A3B8" font-family="sans-serif" font-size="10">Scheduled Consultations</text>
+  <path d="M620 206V232" stroke="#F5B800" stroke-width="2" stroke-dasharray="4 3"/>
+  <rect x="514" y="232" width="212" height="64" rx="10" fill="#F5B800" fill-opacity="0.16"/>
+  <text x="530" y="260" fill="#FDE047" font-family="sans-serif" font-size="12" font-weight="600">Google Sheets Sync</text>
+  <text x="530" y="278" fill="#94A3B8" font-family="sans-serif" font-size="10">Lead &amp; Order Records</text>
+  <path d="M620 296V322" stroke="#EA580C" stroke-width="2" stroke-dasharray="4 3"/>
+  <rect x="514" y="322" width="212" height="64" rx="10" fill="#FFFFFF" fill-opacity="0.06"/>
+  <text x="530" y="350" fill="#F8FAFC" font-family="sans-serif" font-size="12" font-weight="600">CRM Automation</text>
+  <text x="530" y="368" fill="#94A3B8" font-family="sans-serif" font-size="10">Automated Follow-up Flow</text>
+</svg>

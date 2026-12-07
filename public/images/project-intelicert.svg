@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="g2" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B0B0E"/>
+      <stop offset="100%" stop-color="#1D1510"/>
+    </linearGradient>
+    <linearGradient id="a2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#F5B800"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#g2)"/>
+  <rect x="28" y="24" width="744" height="452" rx="18" fill="#141318" stroke="#FFFFFF" stroke-opacity="0.14"/>
+  <rect x="28" y="24" width="744" height="40" rx="18" fill="#0E0D11"/>
+  <circle cx="54" cy="44" r="5.5" fill="#EF4444" fill-opacity="0.8"/>
+  <circle cx="74" cy="44" r="5.5" fill="#F59E0B" fill-opacity="0.8"/>
+  <circle cx="94" cy="44" r="5.5" fill="#10B981" fill-opacity="0.8"/>
+  <rect x="250" y="34" width="300" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.06"/>
+  <text x="400" y="48" text-anchor="middle" fill="#94A3B8" font-family="monospace" font-size="11">intelicert.com</text>
+  <!-- Banner slider -->
+  <rect x="58" y="88" width="684" height="146" rx="16" fill="#1A171C" stroke="#EA580C" stroke-opacity="0.35"/>
+  <text x="86" y="132" fill="#EA580C" font-family="sans-serif" font-size="11" font-weight="700">CERTIFICATION &amp; EXAM VOUCHERS</text>
+  <text x="86" y="166" fill="#F8FAFC" font-family="sans-serif" font-size="24" font-weight="700">InteliCert Training &amp; Voucher Catalog</text>
+  <rect x="86" y="186" width="144" height="28" rx="8" fill="url(#a2)"/>
+  <text x="158" y="204" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="11" font-weight="600">Browse Vouchers</text>
+  <!-- Vendor grid -->
+  <text x="58" y="266" fill="#F8FAFC" font-family="sans-serif" font-size="14" font-weight="600">Vendor Voucher Catalogs &amp; Batch Schedules</text>
+  <rect x="58" y="284" width="156" height="162" rx="12" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <rect x="234" y="284" width="156" height="162" rx="12" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <rect x="410" y="284" width="156" height="162" rx="12" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <rect x="586" y="284" width="156" height="162" rx="12" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <circle cx="90" cy="316" r="14" fill="#F5B800" fill-opacity="0.3"/>
+  <circle cx="266" cy="316" r="14" fill="#EA580C" fill-opacity="0.3"/>
+  <circle cx="442" cy="316" r="14" fill="#F59E0B" fill-opacity="0.3"/>
+  <circle cx="618" cy="316" r="14" fill="#F5B800" fill-opacity="0.3"/>
+  <rect x="76" y="348" width="110" height="10" rx="5" fill="#F8FAFC" fill-opacity="0.7"/>
+  <rect x="76" y="368" width="85" height="8" rx="4" fill="#94A3B8" fill-opacity="0.4"/>
+  <rect x="76" y="404" width="120" height="24" rx="6" fill="#EA580C" fill-opacity="0.2"/>
+  <rect x="252" y="348" width="110" height="10" rx="5" fill="#F8FAFC" fill-opacity="0.7"/>
+  <rect x="252" y="368" width="85" height="8" rx="4" fill="#94A3B8" fill-opacity="0.4"/>
+  <rect x="252" y="404" width="120" height="24" rx="6" fill="#F5B800" fill-opacity="0.25"/>
+  <rect x="428" y="348" width="110" height="10" rx="5" fill="#F8FAFC" fill-opacity="0.7"/>
+  <rect x="428" y="368" width="85" height="8" rx="4" fill="#94A3B8" fill-opacity="0.4"/>
+  <rect x="428" y="404" width="120" height="24" rx="6" fill="#EA580C" fill-opacity="0.2"/>
+  <rect x="604" y="348" width="110" height="10" rx="5" fill="#F8FAFC" fill-opacity="0.7"/>
+  <rect x="604" y="368" width="85" height="8" rx="4" fill="#94A3B8" fill-opacity="0.4"/>
+  <rect x="604" y="404" width="120" height="24" rx="6" fill="#F5B800" fill-opacity="0.25"/>
+</svg>

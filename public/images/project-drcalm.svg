@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#0B0B0E"/>
+  <rect x="28" y="24" width="744" height="452" rx="18" fill="#141318" stroke="#FFFFFF" stroke-opacity="0.14"/>
+  <rect x="28" y="24" width="744" height="40" rx="18" fill="#0E0D11"/>
+  <circle cx="54" cy="44" r="5.5" fill="#EF4444" fill-opacity="0.8"/>
+  <circle cx="74" cy="44" r="5.5" fill="#F59E0B" fill-opacity="0.8"/>
+  <circle cx="94" cy="44" r="5.5" fill="#10B981" fill-opacity="0.8"/>
+  <rect x="250" y="34" width="300" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.06"/>
+  <text x="400" y="48" text-anchor="middle" fill="#94A3B8" font-family="monospace" font-size="11">drcalm.world · GoHighLevel Funnel</text>
+  <!-- Funnel canvas -->
+  <rect x="56" y="88" width="420" height="360" rx="14" fill="#0E0D11" stroke="#F5B800" stroke-opacity="0.3"/>
+  <text x="80" y="122" fill="#F5B800" font-family="sans-serif" font-size="11" font-weight="700">GOHIGHLEVEL CUSTOM FRONTEND</text>
+  <text x="80" y="156" fill="#F8FAFC" font-family="sans-serif" font-size="22" font-weight="700">Drcalm.world Experience</text>
+  <rect x="80" y="176" width="360" height="10" rx="5" fill="#94A3B8" fill-opacity="0.3"/>
+  <rect x="80" y="196" width="300" height="10" rx="5" fill="#94A3B8" fill-opacity="0.22"/>
+  <rect x="80" y="232" width="372" height="190" rx="12" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <text x="102" y="262" fill="#F8FAFC" font-family="sans-serif" font-size="13" font-weight="600">Interactive Funnel Flow</text>
+  <rect x="102" y="282" width="328" height="34" rx="8" fill="#FFFFFF" fill-opacity="0.06"/>
+  <rect x="102" y="326" width="328" height="34" rx="8" fill="#FFFFFF" fill-opacity="0.06"/>
+  <rect x="102" y="372" width="160" height="34" rx="8" fill="#F5B800"/>
+  <!-- Automation Nodes -->
+  <rect x="498" y="88" width="246" height="360" rx="14" fill="#0E0D11" stroke="#EA580C" stroke-opacity="0.3"/>
+  <text x="520" y="120" fill="#FDBA74" font-family="sans-serif" font-size="12" font-weight="700">CRM WORKFLOW ENGINE</text>
+  <rect x="528" y="148" width="186" height="54" rx="10" fill="#F5B800" fill-opacity="0.2" stroke="#F5B800" stroke-opacity="0.5"/>
+  <text x="621" y="180" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="12">Form Trigger</text>
+  <path d="M621 202V228" stroke="#94A3B8" stroke-width="2"/>
+  <rect x="528" y="228" width="186" height="54" rx="10" fill="#EA580C" fill-opacity="0.18" stroke="#EA580C" stroke-opacity="0.5"/>
+  <text x="621" y="260" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="12">Pipeline &amp; Tagging</text>
+  <path d="M621 282V308" stroke="#94A3B8" stroke-width="2"/>
+  <rect x="528" y="308" width="186" height="54" rx="10" fill="#FFFFFF" fill-opacity="0.07" stroke="#FFFFFF" stroke-opacity="0.15"/>
+  <text x="621" y="340" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="12">Automated Follow-ups</text>
+</svg>

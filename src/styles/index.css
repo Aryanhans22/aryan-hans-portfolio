@@ -1,0 +1,307 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #070605;
+  --bg-secondary: #15110c;
+  --glass-bg: rgba(21, 17, 12, 0.72);
+  --glass-border: rgba(229, 162, 32, 0.16);
+  --accent-primary: #e5a220;
+  --accent-secondary: #c98a10;
+  --text-primary: #f6f1e7;
+  --text-secondary: #a39b8f;
+  --glass-blur: 18px;
+  --card-radius: 26px;
+
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-poster: 'Anton', Impact, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  h1, h2, h3, .font-heading {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.005em;
+    word-spacing: 0.04em;
+  }
+}
+
+.font-poster {
+  font-family: var(--font-poster);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.015em;
+  line-height: 0.92;
+}
+
+.gold-type {
+  background: linear-gradient(180deg, #f7cf6a 0%, var(--accent-primary) 55%, var(--accent-secondary) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Editorial Eyebrow Pill with Flanking Hairlines */
+.label-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(242, 194, 90, 0.9);
+}
+
+.label-pill::before,
+.label-pill::after {
+  content: '';
+  display: block;
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+/* DietDynamo-inspired Warm Obsidian Glass Surfaces */
+.glass-surface {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--bg-secondary) 94%, rgba(255, 255, 255, 0.03)) 0%,
+    color-mix(in srgb, var(--bg-primary) 94%, transparent) 100%
+  );
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--card-radius);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 20px 50px -24px rgba(0, 0, 0, 0.8);
+}
+
+.glass-surface-strong {
+  background: rgba(20, 16, 11, 0.82);
+  backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(150%);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 24px 60px -20px rgba(0, 0, 0, 0.88);
+}
+
+.studio-frame {
+  background:
+    radial-gradient(100% 90% at 80% 35%, rgba(229, 162, 32, 0.18) 0%, rgba(43, 26, 9, 0.42) 45%, rgba(13, 11, 9, 0.96) 85%),
+    var(--bg-secondary);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(229, 162, 32, 0.22);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 1px 0 0 rgba(247, 220, 154, 0.12),
+    0 32px 80px -28px rgba(0, 0, 0, 0.92);
+}
+
+.gradient-text {
+  background: linear-gradient(180deg, #f7cf6a 0%, var(--accent-primary) 55%, var(--accent-secondary) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gradient-border-line {
+  background: linear-gradient(90deg, transparent, var(--accent-primary), var(--accent-secondary), transparent);
+  background-size: 200% 100%;
+  animation: shimmer-line 6s linear infinite;
+}
+
+/* Primary CTA Diagonal Sheen */
+.btn-primary-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary-sheen::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -45%;
+  width: 35%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.btn-primary-sheen:hover::after {
+  left: 120%;
+}
+
+/* SVG Noise Texture */
+.grain-overlay {
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.08;
+  mix-blend-mode: soft-light;
+}
+
+.grain-light {
+  opacity: 0.045;
+  mix-blend-mode: multiply;
+}
+
+/* DietDynamo Final Amber Radial Burst CTA */
+.cta-amber-burst {
+  background: radial-gradient(
+    75% 75% at 50% 42%,
+    #fbefd2 0%,
+    #f7dc9a 20%,
+    #e5a220 55%,
+    #b87309 100%
+  );
+  color: #0d0b09;
+}
+
+.btn-ink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 999px;
+  background: #0d0b09;
+  color: #f6f1e7;
+  font-weight: 600;
+  box-shadow: 0 14px 36px -10px rgba(7, 6, 5, 0.55);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-ink:hover {
+  transform: translateY(-1px);
+  background: #1a1510;
+}
+
+.btn-ink:hover .btn-arrow svg {
+  transform: translateX(3px);
+}
+
+.btn-arrow svg {
+  transition: transform 0.22s ease;
+}
+
+.btn-glass-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: rgba(13, 11, 9, 0.1);
+  border: 1px solid rgba(13, 11, 9, 0.18);
+  color: #0d0b09;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-glass-light:hover {
+  background: rgba(13, 11, 9, 0.16);
+  transform: translateY(-1px);
+}
+
+/* Continuous Marquee Strip */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Giant Outlined Footer Watermark */
+.footer-wordmark {
+  font-family: var(--font-poster);
+  text-transform: uppercase;
+  line-height: 0.82;
+  letter-spacing: 0.01em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(229, 162, 32, 0.22);
+}
+
+@keyframes shimmer-line {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(163, 155, 143, 0.24);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--accent-primary) 60%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .gradient-border-line,
+  .marquee-track {
+    animation: none !important;
+  }
+}

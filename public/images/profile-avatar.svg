@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 680" fill="none">
+  <defs>
+    <radialGradient id="amberRim" cx="0.62" cy="0.44" r="0.54">
+      <stop offset="0%" stop-color="#FF7A1A" stop-opacity="0.95"/>
+      <stop offset="42%" stop-color="#EA580C" stop-opacity="0.48"/>
+      <stop offset="76%" stop-color="#9A3412" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0B0B0E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="silBody" x1="210" y1="220" x2="470" y2="660" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A181B"/>
+      <stop offset="55%" stop-color="#111014"/>
+      <stop offset="100%" stop-color="#09090B"/>
+    </linearGradient>
+    <linearGradient id="rimStroke" x1="250" y1="140" x2="480" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDBA74" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#EA580C" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="fadeBottom" x1="0" y1="480" x2="0" y2="680" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B0B0E" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0B0B0E" stop-opacity="0.92"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Atmospheric Amber Backlight -->
+  <rect width="620" height="680" fill="url(#amberRim)"/>
+
+  <!-- Editorial Side-Profile Studio Silhouette inspired by warm rim-lit photography -->
+  <!-- Torso / Casual Jacket -->
+  <path
+    d="M210 680C216 535 236 425 276 374C294 352 318 338 352 338C406 338 456 382 478 468C494 532 496 610 494 680H210Z"
+    fill="url(#silBody)"
+  />
+  <!-- Subtle arm & shoulder contour -->
+  <path
+    d="M352 340C406 342 454 385 476 470C491 528 494 606 492 680"
+    stroke="url(#rimStroke)"
+    stroke-width="2.5"
+    stroke-linecap="round"
+  />
+  <path
+    d="M286 430C302 470 310 545 304 680"
+    stroke="#FFFFFF"
+    stroke-opacity="0.06"
+    stroke-width="1.5"
+  />
+
+  <!-- Neck -->
+  <path d="M294 276L348 260L368 352L292 365L294 276Z" fill="#131114"/>
+
+  <!-- Head Side-Profile looking slightly down-left -->
+  <path
+    d="M296 146C334 140 374 166 382 208C388 242 374 278 346 296C328 308 302 312 284 304C274 299 269 290 268 280C260 276 258 268 263 262C258 256 260 248 265 244C257 235 256 226 264 218C262 205 266 190 272 178C276 164 282 150 296 146Z"
+    fill="#121013"
+  />
+  <!-- Styled modern hair texture -->
+  <path
+    d="M268 188C258 168 266 142 288 132C312 121 344 126 368 144C386 158 394 184 386 212C374 184 352 168 322 166C296 164 278 174 268 188Z"
+    fill="#181519"
+  />
+  <!-- Rim light along brow, nose bridge & crown -->
+  <path
+    d="M322 132C354 134 382 156 388 192C392 216 384 246 368 268"
+    stroke="url(#rimStroke)"
+    stroke-width="2.2"
+    stroke-linecap="round"
+  />
+  <path
+    d="M268 192C264 206 262 222 257 234C254 240 258 245 264 246"
+    stroke="#FDBA74"
+    stroke-opacity="0.45"
+    stroke-width="1.6"
+    stroke-linecap="round"
+  />
+
+  <!-- Soft bottom vignette so it blends smoothly into the dark obsidian card -->
+  <rect width="620" height="680" fill="url(#fadeBottom)"/>
+</svg>
