@@ -5,6 +5,7 @@
 
 [functions]
   node_bundler = "esbuild"
+  external_node_modules = ["nodemailer"]
 
 # Route API calls to Netlify Serverless Functions before the SPA fallback
 [[redirects]]
