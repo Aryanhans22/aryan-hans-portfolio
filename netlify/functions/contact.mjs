@@ -1,11 +1,11 @@
 import nodemailer from 'nodemailer';
 
-const HEADERS = {
-  'Content-Type': 'application/json',
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-};
+function getEnv(key, fallback = '') {
+  if (typeof globalThis.Netlify !== 'undefined' && globalThis.Netlify?.env?.get) {
+    return globalThis.Netlify.env.get(key) || process.env[key] || fallback;
+  }
+  return process.env[key] || fallback;
+}
 
 function escapeHtml(str) {
   return String(str)
@@ -15,47 +15,35 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-export async function handler(event) {
-  if (event.httpMethod === 'OPTIONS') {
-    return { statusCode: 204, headers: HEADERS, body: '' };
-  }
-
-  if (event.httpMethod !== 'POST') {
-    return {
-      statusCode: 405,
-      headers: HEADERS,
-      body: JSON.stringify({ ok: false, error: 'Method not allowed' }),
-    };
-  }
-
-  const host = process.env.SMTP_HOST || 'smtp.gmail.com';
-  const port = Number(process.env.SMTP_PORT || 465);
-  const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465;
-  const user = process.env.SMTP_USER || '';
-  const pass = process.env.SMTP_PASS || '';
-  const from = process.env.SMTP_FROM || (user ? `"Aryan Hans Portfolio" <${user}>` : '');
-  const to = process.env.SMTP_TO || user || 'aryanhans8390@gmail.com';
+export default async function handler(req) {
+  const host = getEnv('SMTP_HOST', 'smtp.gmail.com');
+  const port = Number(getEnv('SMTP_PORT', '465'));
+  const secureEnv = getEnv('SMTP_SECURE', '');
+  const secure = secureEnv ? secureEnv === 'true' : port === 465;
+  const user = getEnv('SMTP_USER', '');
+  const pass = getEnv('SMTP_PASS', '');
+  const from = getEnv('SMTP_FROM', '') || (user ? `"Aryan Hans Portfolio" <${user}>` : '');
+  const to = getEnv('SMTP_TO', '') || user || 'aryanhans8390@gmail.com';
 
   if (!user || !pass || pass === 'your-16-char-gmail-app-password') {
-    return {
-      statusCode: 503,
-      headers: HEADERS,
-      body: JSON.stringify({
+    return Response.json(
+      {
         ok: false,
         code: 'SMTP_NOT_CONFIGURED',
         error:
           'SMTP environment variables (SMTP_USER / SMTP_PASS) are not configured in Netlify Site Settings.',
-      }),
-    };
+      },
+      { status: 503 },
+    );
   }
 
   try {
-    const body = event.body ? JSON.parse(event.body) : {};
-    const name = String(body.name || '').trim();
-    const email = String(body.email || '').trim();
-    const subject = String(body.subject || '').trim();
-    const message = String(body.message || '').trim();
-    const recipientEmail = String(body.recipientEmail || to).trim();
+    const body = await req.json();
+    const name = String(body?.name || '').trim();
+    const email = String(body?.email || '').trim();
+    const subject = String(body?.subject || '').trim();
+    const message = String(body?.message || '').trim();
+    const recipientEmail = String(body?.recipientEmail || to).trim();
 
     if (
       name.length < 2 ||
@@ -63,14 +51,13 @@ export async function handler(event) {
       subject.length < 3 ||
       message.length < 10
     ) {
-      return {
-        statusCode: 400,
-        headers: HEADERS,
-        body: JSON.stringify({
+      return Response.json(
+        {
           ok: false,
           error: 'Please provide valid name, email, subject, and project details.',
-        }),
-      };
+        },
+        { status: 400 },
+      );
     }
 
     const transporter = nodemailer.createTransport({
@@ -97,23 +84,26 @@ export async function handler(event) {
       `,
     });
 
-    return {
-      statusCode: 200,
-      headers: HEADERS,
-      body: JSON.stringify({
+    return Response.json(
+      {
         ok: true,
         message: 'Email delivered successfully via SMTP.',
-      }),
-    };
+      },
+      { status: 200 },
+    );
   } catch (err) {
     console.error('Netlify SMTP error:', err);
-    return {
-      statusCode: 500,
-      headers: HEADERS,
-      body: JSON.stringify({
+    return Response.json(
+      {
         ok: false,
         error: err instanceof Error ? `SMTP error: ${err.message}` : 'Failed to send email via SMTP.',
-      }),
-    };
+      },
+      { status: 500 },
+    );
   }
 }
+
+export const config = {
+  path: '/api/contact',
+  method: ['POST'],
+};

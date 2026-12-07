@@ -7,17 +7,6 @@
   node_bundler = "esbuild"
   external_node_modules = ["nodemailer"]
 
-# Route API calls to Netlify Serverless Functions before the SPA fallback
-[[redirects]]
-  from = "/api/contact"
-  to = "/.netlify/functions/contact"
-  status = 200
-
-[[redirects]]
-  from = "/api/health"
-  to = "/.netlify/functions/health"
-  status = 200
-
 # SPA client-side routing fallback for /admin and other routes
 [[redirects]]
   from = "/*"
