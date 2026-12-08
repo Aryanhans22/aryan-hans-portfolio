@@ -2,8 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { Edit3, Eye, EyeOff, Image as ImageIcon, Plus, Star, Trash2 } from 'lucide-react';
 import { GradientButton } from '../../components/GradientButton';
 import { usePortfolio } from '../../context/PortfolioContext';
-import { ProjectItem } from '../../types/portfolio';
-import { generateId } from '../../utils/fileUtils';
+import { ProjectFilterGroup, ProjectItem } from '../../types/portfolio';
+import { generateId, resolveProjectFilterGroup } from '../../utils/fileUtils';
 import { AdminDataTable, TableColumn } from '../components/AdminDataTable';
 import {
   ADMIN_INPUT_CLASS,
@@ -45,7 +45,10 @@ export const ProjectsManagerModule: React.FC = () => {
   const openModal = (project?: ProjectItem) => {
     if (project) {
       setIsNew(false);
-      setEditing({ ...project });
+      setEditing({
+        ...project,
+        filterGroup: resolveProjectFilterGroup(project),
+      });
       setTechText(project.technologies.join(', '));
       setHighlightsText(project.highlights.join('\n'));
     } else {
@@ -58,6 +61,7 @@ export const ProjectsManagerModule: React.FC = () => {
         id: generateId('proj'),
         title: '',
         category: '',
+        filterGroup: undefined,
         date: '',
         technologies: [],
         liveUrl: '',
@@ -92,6 +96,7 @@ export const ProjectsManagerModule: React.FC = () => {
     const finalized: ProjectItem = {
       ...editing,
       title: editing.title.trim(),
+      filterGroup: resolveProjectFilterGroup(editing),
       technologies,
       highlights,
       fullDescription: editing.fullDescription.trim() || editing.shortDescription.trim(),
@@ -154,7 +159,7 @@ export const ProjectsManagerModule: React.FC = () => {
           <div className="min-w-0">
             <p className="font-semibold text-[var(--text-primary)] truncate">{row.title}</p>
             <p className="text-xs text-[var(--text-secondary)] truncate">
-              {row.category} · {row.date}
+              {resolveProjectFilterGroup(row)} · {row.category} · {row.date}
             </p>
           </div>
         </div>
@@ -306,24 +311,44 @@ export const ProjectsManagerModule: React.FC = () => {
                   />
                 </AdminField>
                 <div className="grid grid-cols-2 gap-3">
-                  <AdminField label="Category">
+                  <AdminField label="Filter Category Tab">
+                    <select
+                      value={editing.filterGroup ?? resolveProjectFilterGroup(editing)}
+                      onChange={(e) =>
+                        setEditing({
+                          ...editing,
+                          filterGroup: e.target.value as ProjectFilterGroup,
+                        })
+                      }
+                      className={ADMIN_INPUT_CLASS}
+                    >
+                      <option value="Websites" className="bg-[#151C2B]">
+                        Websites
+                      </option>
+                      <option value="Funnel & Landing Pages" className="bg-[#151C2B]">
+                        Funnel &amp; Landing Pages
+                      </option>
+                    </select>
+                  </AdminField>
+                  <AdminField label="Card Badge / Label">
                     <input
                       type="text"
                       required
                       value={editing.category}
                       onChange={(e) => setEditing({ ...editing, category: e.target.value })}
-                      className={ADMIN_INPUT_CLASS}
-                    />
-                  </AdminField>
-                  <AdminField label="Date">
-                    <input
-                      type="text"
-                      value={editing.date}
-                      onChange={(e) => setEditing({ ...editing, date: e.target.value })}
+                      placeholder="e.g. Websites, Doctor's Website, Landing Page"
                       className={ADMIN_INPUT_CLASS}
                     />
                   </AdminField>
                 </div>
+                <AdminField label="Date">
+                  <input
+                    type="text"
+                    value={editing.date}
+                    onChange={(e) => setEditing({ ...editing, date: e.target.value })}
+                    className={ADMIN_INPUT_CLASS}
+                  />
+                </AdminField>
                 <AdminField label="Technologies (comma-separated)">
                   <input
                     type="text"

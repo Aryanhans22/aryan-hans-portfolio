@@ -120,10 +120,13 @@ export interface ProjectLiveLink {
   url: string;
 }
 
+export type ProjectFilterGroup = 'Websites' | 'Funnel & Landing Pages';
+
 export interface ProjectItem {
   id: string;
   title: string;
   category: string;
+  filterGroup?: ProjectFilterGroup;
   date: string;
   technologies: string[];
   liveUrl: string;

@@ -5,10 +5,15 @@ import { ProjectModal } from '../components/ProjectModal';
 import { SectionHeading } from '../components/SectionHeading';
 import { usePortfolio } from '../context/PortfolioContext';
 import { ProjectItem } from '../types/portfolio';
+import {
+  PROJECT_FILTER_CATEGORIES,
+  ProjectFilterOption,
+  resolveProjectFilterGroup,
+} from '../utils/fileUtils';
 
 export const ProjectsSection: React.FC = () => {
   const { data } = usePortfolio();
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState<ProjectFilterOption>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
 
@@ -20,24 +25,20 @@ export const ProjectsSection: React.FC = () => {
     [data.projects],
   );
 
-  const categories = useMemo(() => {
-    const unique = Array.from(new Set(visibleProjects.map((p) => p.category)));
-    return ['All', 'Featured', ...unique];
-  }, [visibleProjects]);
+  const categories = PROJECT_FILTER_CATEGORIES;
 
   const filteredProjects = useMemo(() => {
     return visibleProjects.filter((p) => {
       const matchesCategory =
         selectedCategory === 'All'
           ? true
-          : selectedCategory === 'Featured'
-            ? p.featured
-            : p.category === selectedCategory;
+          : resolveProjectFilterGroup(p) === selectedCategory;
 
       const q = searchQuery.trim().toLowerCase();
       const matchesSearch =
         !q ||
         p.title.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
         p.shortDescription.toLowerCase().includes(q) ||
         p.technologies.some((t) => t.toLowerCase().includes(q));
 

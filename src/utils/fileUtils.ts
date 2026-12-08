@@ -1,4 +1,32 @@
-import { PortfolioData } from '../types/portfolio';
+import { PortfolioData, ProjectFilterGroup, ProjectItem } from '../types/portfolio';
+
+export const PROJECT_FILTER_CATEGORIES = [
+  'All',
+  'Websites',
+  'Funnel & Landing Pages',
+] as const;
+
+export type ProjectFilterOption = (typeof PROJECT_FILTER_CATEGORIES)[number];
+
+/**
+ * Maps any project (including custom Admin labels such as "Doctor's Website" or
+ * "Corporate Website") cleanly into the 2 public category filter tabs.
+ */
+export function resolveProjectFilterGroup(
+  project: Pick<ProjectItem, 'filterGroup' | 'category' | 'title'>,
+): ProjectFilterGroup {
+  if (
+    project.filterGroup === 'Websites' ||
+    project.filterGroup === 'Funnel & Landing Pages'
+  ) {
+    return project.filterGroup;
+  }
+  const combined = `${project.category} ${project.title}`.toLowerCase();
+  if (/\b(funnel|funnels|landing|landingpage|landingpages|vsl)\b/.test(combined)) {
+    return 'Funnel & Landing Pages';
+  }
+  return 'Websites';
+}
 
 export interface PreparedUploadFile {
   blob: Blob;
