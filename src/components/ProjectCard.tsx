@@ -116,7 +116,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onSele
               {project.category}
             </span>
             {project.featured && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[var(--accent-primary)]/20 backdrop-blur-md text-[#FDE047] border border-[var(--accent-primary)]/40">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0B0B0E]/85 backdrop-blur-md text-[#FDE047] border border-[var(--accent-primary)]/50 shadow-sm">
                 <Star className="w-3 h-3 fill-current" />
                 Featured
               </span>
