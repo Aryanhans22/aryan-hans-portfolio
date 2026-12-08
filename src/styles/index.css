@@ -305,3 +305,7 @@
     animation: none !important;
   }
 }
+
+#nl-badge {
+  display: none !important;
+}
