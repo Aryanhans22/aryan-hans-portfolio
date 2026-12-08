@@ -135,7 +135,7 @@ export const AdminPage: React.FC = () => {
       <ConfirmDialog
         open={resetConfirmOpen}
         title="Reset Portfolio to Default"
-        message="This will erase all custom edits, uploaded media, and theme tweaks in browser localStorage and restore Aryan Hans's original resume content. Continue?"
+        message="This will erase all custom edits, uploaded media, and theme tweaks in browser storage and Netlify Cloud Storage and restore Aryan Hans's original resume content. Continue?"
         confirmLabel="Reset Everything"
         onConfirm={() => {
           resetToDefault();

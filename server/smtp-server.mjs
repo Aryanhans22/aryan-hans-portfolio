@@ -3,6 +3,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
+import { handleLocalCmsRoute } from './lib/local-cms-handler.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..');
@@ -67,8 +68,8 @@ function sendJson(res, status, payload) {
   res.writeHead(status, {
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Media-Id, X-Media-Name',
   });
   res.end(JSON.stringify(payload));
 }
@@ -106,8 +107,8 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Media-Id, X-Media-Name',
     });
     res.end();
     return;
@@ -124,7 +125,14 @@ const server = http.createServer(async (req, res) => {
       host: cfg.host,
       port: cfg.port,
       recipient: cfg.to,
+      cloudStorage: 'local-fs',
+      blobsReady: true,
     });
+    return;
+  }
+
+  const handledCms = await handleLocalCmsRoute(req, res, url, projectRoot);
+  if (handledCms) {
     return;
   }
 

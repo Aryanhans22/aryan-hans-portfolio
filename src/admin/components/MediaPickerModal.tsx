@@ -1,8 +1,7 @@
-import React, { useRef } from 'react';
-import { Check, Upload } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Check, Loader2, Upload } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { MediaCategory } from '../../types/portfolio';
-import { generateId, optimizeImageUpload } from '../../utils/fileUtils';
 import { AdminModal } from './AdminModal';
 
 interface MediaPickerModalProps {
@@ -20,39 +19,25 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
   onClose,
   defaultCategory = 'general',
 }) => {
-  const { data, updatePortfolio, addToast } = usePortfolio();
+  const { data, uploadMediaFile, addToast } = usePortfolio();
   const uploadRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setUploading(true);
     try {
-      const url = await optimizeImageUpload(file);
-      const id = generateId('media');
-      const ok = updatePortfolio(
-        (prev) => ({
-          ...prev,
-          media: [
-            {
-              id,
-              name: file.name,
-              url,
-              category: defaultCategory,
-              alt: file.name,
-              createdAt: new Date().toISOString(),
-            },
-            ...prev.media,
-          ],
-        }),
-        { module: 'Media Library', action: `Uploaded image "${file.name}"` },
-      );
-      if (ok) {
-        onSelect(id);
+      const asset = await uploadMediaFile(file, defaultCategory);
+      if (asset) {
+        addToast({ type: 'success', title: 'Screenshot Uploaded', description: asset.name });
+        onSelect(asset.id);
         onClose();
       }
     } catch {
-      addToast({ type: 'error', title: 'Upload Failed', description: 'Could not read image file.' });
+      addToast({ type: 'error', title: 'Upload Failed', description: 'Could not process image file.' });
     } finally {
+      setUploading(false);
       e.target.value = '';
     }
   };
@@ -61,7 +46,7 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
     <AdminModal
       open={open}
       title="Select Image from Media Library"
-      subtitle="Pick an existing asset or upload a new image."
+      subtitle="Pick an existing asset or upload a new screenshot to Cloud / IndexedDB storage."
       onClose={onClose}
       maxWidth="max-w-3xl"
     >
@@ -76,11 +61,12 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
           />
           <button
             type="button"
+            disabled={uploading}
             onClick={() => uploadRef.current?.click()}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)] text-white text-xs font-medium cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)] text-white text-xs font-medium cursor-pointer disabled:opacity-60"
           >
-            <Upload className="w-4 h-4" />
-            <span>Upload New Image</span>
+            {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+            <span>{uploading ? 'Uploading...' : 'Upload New Image'}</span>
           </button>
         </div>
 

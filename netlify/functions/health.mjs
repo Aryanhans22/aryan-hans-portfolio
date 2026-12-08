@@ -1,3 +1,5 @@
+import { getCmsStore } from '../../server/lib/netlify-stores.mjs';
+
 function getEnv(key, fallback = '') {
   if (typeof globalThis.Netlify !== 'undefined' && globalThis.Netlify?.env?.get) {
     return globalThis.Netlify.env.get(key) || process.env[key] || fallback;
@@ -13,6 +15,15 @@ export default async function handler() {
   const recipient = getEnv('SMTP_TO', '') || user || 'aryanhans8390@gmail.com';
   const smtpConfigured = Boolean(host && user && pass && pass !== 'your-16-char-gmail-app-password');
 
+  let blobsReady = false;
+  try {
+    const store = getCmsStore();
+    await store.getMetadata('portfolio-data', { consistency: 'strong' });
+    blobsReady = true;
+  } catch {
+    blobsReady = false;
+  }
+
   return Response.json(
     {
       ok: true,
@@ -20,6 +31,8 @@ export default async function handler() {
       host,
       port,
       recipient,
+      cloudStorage: 'netlify-blobs',
+      blobsReady,
     },
     { status: 200 },
   );

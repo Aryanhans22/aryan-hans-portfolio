@@ -1,15 +1,16 @@
 import React, { useRef, useState } from 'react';
-import { AlertTriangle, Download, FileText, RotateCcw, Upload } from 'lucide-react';
+import { Cloud, Download, FileText, Loader2, RotateCcw, Upload } from 'lucide-react';
 import { GlassCard } from '../../components/GlassCard';
 import { GradientButton } from '../../components/GradientButton';
 import { DEFAULT_PORTFOLIO_DATA } from '../../data/defaultPortfolio';
 import { usePortfolio } from '../../context/PortfolioContext';
-import { formatBytes, readFileAsDataUrl, triggerResumeDownload } from '../../utils/fileUtils';
+import { triggerResumeDownload } from '../../utils/fileUtils';
 import { ADMIN_INPUT_CLASS, AdminField } from '../components/AdminFormHelpers';
 
 export const ResumeManagerModule: React.FC = () => {
-  const { data, updatePortfolio, addToast } = usePortfolio();
+  const { data, updatePortfolio, uploadResumeFile, addToast } = usePortfolio();
   const [buttonLabel, setButtonLabel] = useState(data.resume.downloadButtonLabel);
+  const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleUploadPdf = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -22,33 +23,14 @@ export const ResumeManagerModule: React.FC = () => {
       return;
     }
 
-    if (file.size > 2.2 * 1024 * 1024) {
-      addToast({
-        type: 'warning',
-        title: 'PDF Size Warning',
-        description: 'PDFs over 2.2MB may exceed browser localStorage limits.',
-      });
-    }
-
+    setUploading(true);
     try {
-      const dataUrl = await readFileAsDataUrl(file);
-      const ok = updatePortfolio(
-        (prev) => ({
-          ...prev,
-          resume: {
-            ...prev.resume,
-            fileName: file.name,
-            fileUrl: dataUrl,
-            fileSizeLabel: formatBytes(file.size),
-            updatedAt: new Date().toISOString(),
-          },
-        }),
-        { module: 'Resume Manager', action: `Uploaded resume PDF "${file.name}"` },
-      );
+      const ok = await uploadResumeFile(file);
       if (ok) {
         addToast({ type: 'success', title: 'Resume Replaced', description: file.name });
       }
     } finally {
+      setUploading(false);
       e.target.value = '';
     }
   };
@@ -104,9 +86,13 @@ export const ResumeManagerModule: React.FC = () => {
               <Download className="w-4 h-4" />
               <span>Test Download</span>
             </GradientButton>
-            <GradientButton variant="primary" onClick={() => fileInputRef.current?.click()}>
-              <Upload className="w-4 h-4" />
-              <span>Upload New PDF</span>
+            <GradientButton
+              variant="primary"
+              disabled={uploading}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+              <span>{uploading ? 'Uploading...' : 'Upload New PDF'}</span>
             </GradientButton>
             <button
               type="button"
@@ -127,10 +113,10 @@ export const ResumeManagerModule: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-5 rounded-xl bg-amber-500/10 border border-amber-500/20 p-3 flex items-start gap-2.5 text-xs text-amber-200/90">
-          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+        <div className="mt-5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-3 flex items-start gap-2.5 text-xs text-emerald-200/90">
+          <Cloud className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
           <span>
-            Frontend storage note: Uploaded PDFs are persisted in browser localStorage (~5MB total limit). Keep resume PDFs under 2MB for smooth browser persistence.
+            Cloud &amp; IndexedDB Storage: Uploaded resume PDFs up to 4.5 MB are stored directly in Netlify Blobs and cached in IndexedDB—no 5 MB localStorage cap.
           </span>
         </div>
 

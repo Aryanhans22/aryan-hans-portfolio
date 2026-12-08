@@ -1,30 +1,46 @@
 import { DEFAULT_PORTFOLIO_DATA } from '../data/defaultPortfolio';
 import { PortfolioData } from '../types/portfolio';
+import { dataUrlToBlob } from '../utils/fileUtils';
 
 /**
- * STORAGE SERVICE — FRONTEND-ONLY PERSISTENCE LAYER
+ * STORAGE SERVICE — HYBRID CLOUD (NETLIFY BLOBS) + INDEXEDDB PERSISTENCE
  *
- * IMPORTANT TECHNICAL LIMITATIONS:
- * 1. `localStorage` is client-side browser storage and is NOT a secure or multi-user database.
- * 2. Browser `localStorage` typically has a ~5MB total quota; large base64-encoded images or PDFs
- *    may exceed storage limits. When a backend is connected, media & resume uploads should go to
- *    object storage (e.g., S3, Cloudflare R2, or Firebase Storage).
- * 3. Demo admin authentication stored in localStorage/sessionStorage is purely for UI preview
- *    and MUST be replaced with real server-side auth (JWT / OAuth / session cookies) in production.
+ * 1. Cloud Persistence (`/api/portfolio` + `/api/media`):
+ *    On Netlify deployments (`@netlify/blobs`) and local dev (`npm run smtp`),
+ *    uploaded screenshots/PDFs are stored as binary objects and served at `/api/media/:id`
+ *    while portfolio JSON is stored in strong-consistency object storage (`portfolio-cms`).
+ *    Edits made in `/admin` sync globally for all visitors across all devices.
  *
- * ARCHITECTURE:
- * Keep all persistence calls isolated here so swapping `localStorage` for REST API calls
- * (`fetch('/api/portfolio')`) requires zero changes in page or module components.
+ * 2. Local Persistence (IndexedDB + fast-boot localStorage snapshot):
+ *    Replaces the 5 MB `localStorage` bottleneck with high-capacity IndexedDB
+ *    (`aryan_hans_portfolio_idb`) and auto-migrates any legacy `localStorage` edits.
  */
 
-const STORAGE_KEY = 'aryan_hans_portfolio_data_v4';
+const LEGACY_STORAGE_KEY = 'aryan_hans_portfolio_data_v4';
 const AUTH_KEY = 'aryan_hans_admin_session_v2';
+const IDB_NAME = 'aryan_hans_portfolio_idb';
+const IDB_STORE = 'kv';
+const IDB_PORTFOLIO_KEY = 'portfolio_data';
+const IDB_PENDING_SYNC_KEY = 'pending_cloud_sync';
+const MAX_FAST_BOOT_BYTES = 1_400_000;
+
+export type StorageBackendKind = 'netlify-blobs' | 'local-fs' | 'indexeddb';
 
 export interface AdminSession {
   authenticated: boolean;
   email: string;
   remember: boolean;
   loggedInAt: string;
+  apiToken?: string;
+  tokenExpiresAt?: string;
+}
+
+export interface StorageDiagnostics {
+  jsonBytes: number;
+  projectCount: number;
+  mediaCount: number;
+  inlineDataUrlCount: number;
+  cloudMediaCount: number;
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -118,44 +134,464 @@ export function sanitizePortfolioData(raw: unknown): PortfolioData {
   };
 }
 
-export const storageService = {
-  loadPortfolio(): PortfolioData {
-    try {
-      const serialized = localStorage.getItem(STORAGE_KEY);
-      if (!serialized) {
-        return structuredClone(DEFAULT_PORTFOLIO_DATA);
+let dbPromise: Promise<IDBDatabase | null> | null = null;
+
+function openIdb(): Promise<IDBDatabase | null> {
+  if (typeof indexedDB === 'undefined') {
+    return Promise.resolve(null);
+  }
+  if (!dbPromise) {
+    dbPromise = new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch {
+        resolve(null);
       }
-      const parsed: unknown = JSON.parse(serialized);
-      return sanitizePortfolioData(parsed);
-    } catch (error) {
-      console.warn('Failed to parse portfolio data from localStorage; using defaults.', error);
-      return structuredClone(DEFAULT_PORTFOLIO_DATA);
+    });
+  }
+  return dbPromise;
+}
+
+async function idbGet<T>(key: string): Promise<T | null> {
+  const db = await openIdb();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const store = tx.objectStore(IDB_STORE);
+      const req = store.get(key);
+      req.onsuccess = () => resolve((req.result as T | undefined) ?? null);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+async function idbSet(key: string, value: unknown): Promise<boolean> {
+  const db = await openIdb();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      const store = tx.objectStore(IDB_STORE);
+      const req = store.put(value, key);
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => resolve(false);
+    } catch {
+      resolve(false);
+    }
+  });
+}
+
+async function idbDelete(key: string): Promise<void> {
+  const db = await openIdb();
+  if (!db) return;
+  await new Promise<void>((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      const req = tx.objectStore(IDB_STORE).delete(key);
+      req.onsuccess = () => resolve();
+      req.onerror = () => resolve();
+    } catch {
+      resolve();
+    }
+  });
+}
+
+function readLegacyLocalStorage(): PortfolioData | null {
+  try {
+    const serialized = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (!serialized) return null;
+    const parsed: unknown = JSON.parse(serialized);
+    return sanitizePortfolioData(parsed);
+  } catch {
+    return null;
+  }
+}
+
+function writeFastBootSnapshot(data: PortfolioData): boolean {
+  try {
+    const serialized = JSON.stringify(data);
+    if (serialized.length <= MAX_FAST_BOOT_BYTES) {
+      localStorage.setItem(LEGACY_STORAGE_KEY, serialized);
+      return true;
+    }
+    // Remove oversized payload so localStorage stays free for auth/UI state while IndexedDB holds full data.
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+    return false;
+  } catch {
+    try {
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+    return false;
+  }
+}
+
+async function parseJsonSafe<T>(res: Response): Promise<T | null> {
+  const ct = res.headers.get('content-type') || '';
+  if (!ct.includes('application/json')) return null;
+  try {
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+export function estimatePortfolioStorage(data: PortfolioData): StorageDiagnostics {
+  const jsonBytes = new TextEncoder().encode(JSON.stringify(data)).length;
+  let inlineDataUrlCount = 0;
+  let cloudMediaCount = 0;
+
+  for (const item of data.media) {
+    if (item.url.startsWith('data:')) inlineDataUrlCount += 1;
+    else if (item.url.startsWith('/api/media/')) cloudMediaCount += 1;
+  }
+  if (data.resume.fileUrl.startsWith('data:')) inlineDataUrlCount += 1;
+  else if (data.resume.fileUrl.startsWith('/api/media/')) cloudMediaCount += 1;
+
+  return {
+    jsonBytes,
+    projectCount: data.projects.length,
+    mediaCount: data.media.length,
+    inlineDataUrlCount,
+    cloudMediaCount,
+  };
+}
+
+export const cmsApi = {
+  async fetchPortfolio(): Promise<{
+    reachable: boolean;
+    hasData: boolean;
+    data: PortfolioData | null;
+    storage?: StorageBackendKind;
+  }> {
+    try {
+      const res = await fetch('/api/portfolio', { cache: 'no-store' });
+      const payload = await parseJsonSafe<{
+        ok?: boolean;
+        hasData?: boolean;
+        data?: unknown;
+        storage?: StorageBackendKind;
+      }>(res);
+      if (!res.ok || !payload?.ok) {
+        return { reachable: false, hasData: false, data: null };
+      }
+      return {
+        reachable: true,
+        hasData: Boolean(payload.hasData && payload.data),
+        data: payload.hasData && payload.data ? sanitizePortfolioData(payload.data) : null,
+        storage: payload.storage || 'netlify-blobs',
+      };
+    } catch {
+      return { reachable: false, hasData: false, data: null };
     }
   },
 
-  savePortfolio(data: PortfolioData): { ok: boolean; error?: string } {
+  async uploadMedia(
+    blob: Blob,
+    fileName: string,
+    token: string,
+    assetId?: string,
+  ): Promise<{
+    reachable: boolean;
+    ok: boolean;
+    id?: string;
+    url?: string;
+    unauthorized?: boolean;
+    error?: string;
+    storage?: StorageBackendKind;
+  }> {
     try {
-      const payload = JSON.stringify(data);
-      localStorage.setItem(STORAGE_KEY, payload);
-      return { ok: true };
-    } catch (error) {
-      const message =
-        error instanceof DOMException && error.name === 'QuotaExceededError'
-          ? 'Browser localStorage quota exceeded. Please remove large uploaded files or use image URLs.'
-          : 'Failed to save portfolio configuration to localStorage.';
-      console.error(message, error);
-      return { ok: false, error: message };
+      const headers: Record<string, string> = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': blob.type || 'application/octet-stream',
+        'X-Media-Name': encodeURIComponent(fileName || 'upload'),
+      };
+      if (assetId) {
+        headers['X-Media-Id'] = assetId;
+      }
+
+      const res = await fetch('/api/media', {
+        method: 'POST',
+        headers,
+        body: blob,
+      });
+
+      const payload = await parseJsonSafe<{
+        ok?: boolean;
+        id?: string;
+        url?: string;
+        error?: string;
+        storage?: StorageBackendKind;
+      }>(res);
+
+      if (!payload) {
+        return { reachable: false, ok: false, error: 'Media API unavailable.' };
+      }
+
+      if (res.status === 401) {
+        return {
+          reachable: true,
+          ok: false,
+          unauthorized: true,
+          error: payload.error || 'Admin session expired. Sign in again.',
+        };
+      }
+
+      if (!res.ok || !payload.ok || !payload.url || !payload.id) {
+        return {
+          reachable: true,
+          ok: false,
+          error: payload.error || 'Failed to store media asset in cloud.',
+        };
+      }
+
+      return {
+        reachable: true,
+        ok: true,
+        id: payload.id,
+        url: payload.url,
+        storage: payload.storage || 'netlify-blobs',
+      };
+    } catch {
+      return { reachable: false, ok: false, error: 'Unable to reach media storage service.' };
     }
+  },
+
+  async deleteMedia(assetId: string, token: string): Promise<void> {
+    try {
+      await fetch(`/api/media/${encodeURIComponent(assetId)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch {
+      // Non-fatal cleanup
+    }
+  },
+
+  /**
+   * Promotes any remaining inline `data:` media/resume URLs into binary Blob
+   * assets on `/api/media`, keeping portfolio JSON lightweight before saving.
+   */
+  async promoteInlineAssets(
+    data: PortfolioData,
+    token: string,
+  ): Promise<{
+    ok: boolean;
+    data: PortfolioData;
+    reachable: boolean;
+    unauthorized?: boolean;
+    error?: string;
+  }> {
+    let working = data;
+    const updatedMedia = [...data.media];
+    let changed = false;
+
+    for (let i = 0; i < updatedMedia.length; i += 1) {
+      const asset = updatedMedia[i];
+      if (!asset.url.startsWith('data:')) continue;
+      const blob = dataUrlToBlob(asset.url);
+      if (!blob) continue;
+
+      const uploaded = await cmsApi.uploadMedia(blob, asset.name || `${asset.id}.webp`, token, asset.id);
+      if (!uploaded.reachable || !uploaded.ok || !uploaded.url) {
+        return {
+          ok: false,
+          data: working,
+          reachable: uploaded.reachable,
+          unauthorized: uploaded.unauthorized,
+          error: uploaded.error,
+        };
+      }
+      updatedMedia[i] = { ...asset, url: uploaded.url };
+      changed = true;
+    }
+
+    let updatedResume = data.resume;
+    if (data.resume.fileUrl.startsWith('data:')) {
+      const resumeBlob = dataUrlToBlob(data.resume.fileUrl);
+      if (resumeBlob) {
+        const uploaded = await cmsApi.uploadMedia(
+          resumeBlob,
+          data.resume.fileName || 'Aryan-Hans-Resume.pdf',
+          token,
+        );
+        if (!uploaded.reachable || !uploaded.ok || !uploaded.url) {
+          return {
+            ok: false,
+            data: working,
+            reachable: uploaded.reachable,
+            unauthorized: uploaded.unauthorized,
+            error: uploaded.error,
+          };
+        }
+        updatedResume = { ...data.resume, fileUrl: uploaded.url };
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      working = { ...data, media: updatedMedia, resume: updatedResume };
+    }
+    return { ok: true, data: working, reachable: true };
+  },
+
+  async savePortfolio(
+    data: PortfolioData,
+    token: string,
+  ): Promise<{
+    reachable: boolean;
+    ok: boolean;
+    data?: PortfolioData;
+    storage?: StorageBackendKind;
+    unauthorized?: boolean;
+    error?: string;
+  }> {
+    const promoted = await cmsApi.promoteInlineAssets(data, token);
+    if (!promoted.ok) {
+      return {
+        reachable: promoted.reachable,
+        ok: false,
+        unauthorized: promoted.unauthorized,
+        error: promoted.error,
+      };
+    }
+
+    try {
+      const res = await fetch('/api/portfolio', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(promoted.data),
+      });
+
+      const payload = await parseJsonSafe<{
+        ok?: boolean;
+        error?: string;
+        storage?: StorageBackendKind;
+      }>(res);
+
+      if (!payload) {
+        return { reachable: false, ok: false, error: 'Portfolio API unavailable.' };
+      }
+
+      if (res.status === 401) {
+        return {
+          reachable: true,
+          ok: false,
+          unauthorized: true,
+          error: payload.error || 'Admin cloud session expired. Sign in again.',
+        };
+      }
+
+      if (!res.ok || !payload.ok) {
+        return {
+          reachable: true,
+          ok: false,
+          error: payload.error || 'Failed to save portfolio to cloud.',
+        };
+      }
+
+      return {
+        reachable: true,
+        ok: true,
+        data: promoted.data,
+        storage: payload.storage || 'netlify-blobs',
+      };
+    } catch {
+      return { reachable: false, ok: false, error: 'Unable to reach portfolio API.' };
+    }
+  },
+};
+
+export const storageService = {
+  loadPortfolio(): PortfolioData {
+    return readLegacyLocalStorage() ?? structuredClone(DEFAULT_PORTFOLIO_DATA);
+  },
+
+  async loadLocalPortfolioAsync(): Promise<PortfolioData | null> {
+    const fromIdb = await idbGet<unknown>(IDB_PORTFOLIO_KEY);
+    if (fromIdb) {
+      return sanitizePortfolioData(fromIdb);
+    }
+
+    const fromLegacy = readLegacyLocalStorage();
+    if (fromLegacy) {
+      await idbSet(IDB_PORTFOLIO_KEY, fromLegacy);
+      await idbSet(IDB_PENDING_SYNC_KEY, true);
+      return fromLegacy;
+    }
+
+    return null;
+  },
+
+  async saveLocalPortfolioAsync(data: PortfolioData): Promise<{ ok: boolean; error?: string }> {
+    const idbOk = await idbSet(IDB_PORTFOLIO_KEY, data);
+    const localOk = writeFastBootSnapshot(data);
+
+    if (idbOk || localOk) {
+      return { ok: true };
+    }
+
+    return {
+      ok: false,
+      error: 'Unable to persist portfolio data in browser IndexedDB or localStorage.',
+    };
+  },
+
+  savePortfolio(data: PortfolioData): { ok: boolean; error?: string } {
+    void idbSet(IDB_PORTFOLIO_KEY, data);
+    const fastOk = writeFastBootSnapshot(data);
+    if (!fastOk && typeof indexedDB === 'undefined') {
+      return {
+        ok: false,
+        error: 'Browser storage limit reached cleanly — please use Cloud Sync or smaller files.',
+      };
+    }
+    return { ok: true };
+  },
+
+  async getPendingSyncFlag(): Promise<boolean> {
+    const val = await idbGet<boolean>(IDB_PENDING_SYNC_KEY);
+    return Boolean(val);
+  },
+
+  async setPendingSyncFlag(pending: boolean): Promise<void> {
+    if (pending) {
+      await idbSet(IDB_PENDING_SYNC_KEY, true);
+    } else {
+      await idbDelete(IDB_PENDING_SYNC_KEY);
+    }
+  },
+
+  async resetPortfolioAsync(): Promise<PortfolioData> {
+    const fresh = structuredClone(DEFAULT_PORTFOLIO_DATA);
+    fresh.lastSavedAt = new Date().toISOString();
+    await idbSet(IDB_PORTFOLIO_KEY, fresh);
+    await idbDelete(IDB_PENDING_SYNC_KEY);
+    writeFastBootSnapshot(fresh);
+    return fresh;
   },
 
   resetPortfolio(): PortfolioData {
     const fresh = structuredClone(DEFAULT_PORTFOLIO_DATA);
     fresh.lastSavedAt = new Date().toISOString();
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
-    } catch {
-      // Ignore storage failures on reset
-    }
+    void idbSet(IDB_PORTFOLIO_KEY, fresh);
+    void idbDelete(IDB_PENDING_SYNC_KEY);
+    writeFastBootSnapshot(fresh);
     return fresh;
   },
 
@@ -164,7 +600,12 @@ export const storageService = {
       const persisted = localStorage.getItem(AUTH_KEY) || sessionStorage.getItem(AUTH_KEY);
       if (!persisted) return null;
       const parsed = JSON.parse(persisted) as AdminSession;
-      if (parsed && parsed.authenticated) return parsed;
+      if (parsed && parsed.authenticated) {
+        if (parsed.tokenExpiresAt && Date.now() > Date.parse(parsed.tokenExpiresAt)) {
+          return { ...parsed, apiToken: undefined, tokenExpiresAt: undefined };
+        }
+        return parsed;
+      }
       return null;
     } catch {
       return null;

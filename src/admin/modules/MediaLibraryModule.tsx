@@ -1,10 +1,20 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Eye, Link2, RefreshCw, Trash2, Upload } from 'lucide-react';
+import {
+  Cloud,
+  Database,
+  Eye,
+  Link2,
+  Loader2,
+  RefreshCw,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { GlassCard } from '../../components/GlassCard';
 import { GradientButton } from '../../components/GradientButton';
 import { usePortfolio } from '../../context/PortfolioContext';
+import { estimatePortfolioStorage } from '../../services/storageService';
 import { MediaAsset, MediaCategory } from '../../types/portfolio';
-import { generateId, optimizeImageUpload } from '../../utils/fileUtils';
+import { formatBytes, generateId } from '../../utils/fileUtils';
 import { ADMIN_INPUT_CLASS, AdminField } from '../components/AdminFormHelpers';
 import { AdminModal } from '../components/AdminModal';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -12,7 +22,16 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 const CATEGORIES: Array<'all' | MediaCategory> = ['all', 'profile', 'project', 'seo', 'general'];
 
 export const MediaLibraryModule: React.FC = () => {
-  const { data, updatePortfolio, addToast } = usePortfolio();
+  const {
+    data,
+    storageBackend,
+    updatePortfolio,
+    uploadMediaFile,
+    deleteMediaAsset,
+    syncToCloud,
+    addToast,
+  } = usePortfolio();
+
   const [filter, setFilter] = useState<'all' | MediaCategory>('all');
   const [previewAsset, setPreviewAsset] = useState<MediaAsset | null>(null);
   const [deleting, setDeleting] = useState<MediaAsset | null>(null);
@@ -21,6 +40,7 @@ export const MediaLibraryModule: React.FC = () => {
   const [newUrlValue, setNewUrlValue] = useState('');
   const [newUrlCategory, setNewUrlCategory] = useState<MediaCategory>('project');
   const [uploadCategory, setUploadCategory] = useState<MediaCategory>('project');
+  const [uploading, setUploading] = useState(false);
 
   const uploadInputRef = useRef<HTMLInputElement>(null);
   const replaceInputRef = useRef<HTMLInputElement>(null);
@@ -31,27 +51,27 @@ export const MediaLibraryModule: React.FC = () => {
     return data.media.filter((m) => m.category === filter);
   }, [data.media, filter]);
 
+  const diagnostics = useMemo(() => estimatePortfolioStorage(data), [data]);
+
   const handleUploadFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    setUploading(true);
+    let uploadedCount = 0;
     try {
-      const dataUrl = await optimizeImageUpload(file);
-      const asset: MediaAsset = {
-        id: generateId('media'),
-        name: file.name,
-        url: dataUrl,
-        category: uploadCategory,
-        alt: file.name,
-        createdAt: new Date().toISOString(),
-      };
-      const ok = updatePortfolio(
-        (prev) => ({ ...prev, media: [asset, ...prev.media] }),
-        { module: 'Media Library', action: `Uploaded "${file.name}"` },
-      );
-      if (ok) {
-        addToast({ type: 'success', title: 'Image Uploaded', description: file.name });
+      for (const file of files) {
+        const asset = await uploadMediaFile(file, uploadCategory);
+        if (asset) uploadedCount += 1;
+      }
+      if (uploadedCount > 0) {
+        addToast({
+          type: 'success',
+          title: uploadedCount === 1 ? 'Image Uploaded' : `${uploadedCount} Images Uploaded`,
+          description: files.map((f) => f.name).join(', '),
+        });
       }
     } finally {
+      setUploading(false);
       e.target.value = '';
     }
   };
@@ -59,21 +79,19 @@ export const MediaLibraryModule: React.FC = () => {
   const handleReplaceFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !replacingId) return;
+    setUploading(true);
     try {
-      const dataUrl = await optimizeImageUpload(file);
-      const ok = updatePortfolio(
-        (prev) => ({
-          ...prev,
-          media: prev.media.map((m) =>
-            m.id === replacingId ? { ...m, url: dataUrl, name: file.name } : m,
-          ),
-        }),
-        { module: 'Media Library', action: `Replaced asset "${file.name}"` },
+      const existing = data.media.find((m) => m.id === replacingId);
+      const updated = await uploadMediaFile(
+        file,
+        existing?.category || uploadCategory,
+        replacingId,
       );
-      if (ok) {
+      if (updated) {
         addToast({ type: 'success', title: 'Asset Replaced', description: file.name });
       }
     } finally {
+      setUploading(false);
       setReplacingId(null);
       e.target.value = '';
     }
@@ -102,8 +120,51 @@ export const MediaLibraryModule: React.FC = () => {
     }
   };
 
+  const backendLabel =
+    storageBackend === 'netlify-blobs'
+      ? 'Netlify Blobs (Cloud Storage)'
+      : storageBackend === 'local-fs'
+        ? 'Local Server Disk + IndexedDB'
+        : 'Browser IndexedDB (High-Capacity Offline)';
+
   return (
     <div className="space-y-6">
+      {/* Storage Architecture & Capacity Summary */}
+      <GlassCard hoverEffect={false} padding="p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[var(--accent-primary)]/15 border border-[var(--accent-primary)]/30 flex items-center justify-center text-[var(--accent-primary)]">
+              {storageBackend === 'indexeddb' ? (
+                <Database className="w-5 h-5" />
+              ) : (
+                <Cloud className="w-5 h-5" />
+              )}
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-[var(--text-primary)]">{backendLabel}</p>
+              <p className="text-xs text-[var(--text-secondary)]">
+                {diagnostics.mediaCount} assets · {diagnostics.projectCount} projects · Config size:{' '}
+                <span className="text-[var(--text-primary)] font-medium">
+                  {formatBytes(diagnostics.jsonBytes)}
+                </span>
+                {diagnostics.cloudMediaCount > 0 && ` · ${diagnostics.cloudMediaCount} stored in Cloud Blobs`}
+              </p>
+            </div>
+          </div>
+
+          {diagnostics.inlineDataUrlCount > 0 && storageBackend !== 'indexeddb' && (
+            <button
+              type="button"
+              onClick={() => void syncToCloud()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs font-medium text-amber-300 hover:bg-amber-500/25 cursor-pointer"
+            >
+              <Cloud className="w-3.5 h-3.5" />
+              <span>Move {diagnostics.inlineDataUrlCount} inline upload(s) to Cloud Blobs</span>
+            </button>
+          )}
+        </div>
+      </GlassCard>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((cat) => (
@@ -139,6 +200,7 @@ export const MediaLibraryModule: React.FC = () => {
             ref={uploadInputRef}
             type="file"
             accept="image/*"
+            multiple
             onChange={handleUploadFiles}
             className="hidden"
           />
@@ -155,9 +217,13 @@ export const MediaLibraryModule: React.FC = () => {
             <span>Add URL</span>
           </GradientButton>
 
-          <GradientButton variant="primary" onClick={() => uploadInputRef.current?.click()}>
-            <Upload className="w-4 h-4" />
-            <span>Upload Image</span>
+          <GradientButton
+            variant="primary"
+            disabled={uploading}
+            onClick={() => uploadInputRef.current?.click()}
+          >
+            {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+            <span>{uploading ? 'Uploading...' : 'Upload Image'}</span>
           </GradientButton>
         </div>
       </div>
@@ -187,11 +253,12 @@ export const MediaLibraryModule: React.FC = () => {
                 </button>
                 <button
                   type="button"
+                  disabled={uploading}
                   onClick={() => {
                     setReplacingId(asset.id);
                     replaceInputRef.current?.click();
                   }}
-                  className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg glass-surface text-xs text-[var(--accent-secondary)] hover:bg-white/10 cursor-pointer"
+                  className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg glass-surface text-xs text-[var(--accent-secondary)] hover:bg-white/10 cursor-pointer disabled:opacity-50"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   Replace
@@ -281,13 +348,7 @@ export const MediaLibraryModule: React.FC = () => {
         message={`Delete "${deleting?.name}" from Media Library? Any section referencing it will fall back to a default placeholder.`}
         onConfirm={() => {
           if (!deleting) return;
-          updatePortfolio(
-            (prev) => ({
-              ...prev,
-              media: prev.media.filter((m) => m.id !== deleting.id),
-            }),
-            { module: 'Media Library', action: `Deleted "${deleting.name}"` },
-          );
+          void deleteMediaAsset(deleting);
           setDeleting(null);
         }}
         onCancel={() => setDeleting(null)}

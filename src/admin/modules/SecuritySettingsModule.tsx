@@ -278,7 +278,7 @@ export const SecuritySettingsModule: React.FC = () => {
               Important: Browser-Only vs Production Deployment Protection
             </h3>
             <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
-              Passwords updated above are hashed with salted SHA-256 and saved in <strong>this browser&apos;s localStorage</strong>. If you deploy this site live to a public domain:
+              Passwords updated above are hashed with salted SHA-256 and saved to Netlify private storage when connected (plus your local browser). If you deploy to multiple environments:
             </p>
             <ul className="mt-2 space-y-1 text-xs text-[var(--text-secondary)] list-disc list-inside">
               <li>

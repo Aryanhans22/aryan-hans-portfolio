@@ -1,6 +1,13 @@
 import { PortfolioData } from '../types/portfolio';
 
-export function readFileAsDataUrl(file: File): Promise<string> {
+export interface PreparedUploadFile {
+  blob: Blob;
+  mimeType: string;
+  fileName: string;
+  size: number;
+}
+
+export function readFileAsDataUrl(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -15,50 +22,128 @@ export function readFileAsDataUrl(file: File): Promise<string> {
   });
 }
 
+export function dataUrlToBlob(dataUrl: string): Blob | null {
+  try {
+    if (!dataUrl.startsWith('data:')) return null;
+    const commaIdx = dataUrl.indexOf(',');
+    if (commaIdx <= 0) return null;
+    const header = dataUrl.slice(5, commaIdx);
+    const body = dataUrl.slice(commaIdx + 1);
+    const isBase64 = header.endsWith(';base64');
+    const mimeType = (isBase64 ? header.slice(0, -7) : header) || 'application/octet-stream';
+
+    if (isBase64) {
+      const binary = atob(body);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i += 1) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new Blob([bytes], { type: mimeType });
+    }
+    return new Blob([decodeURIComponent(body)], { type: mimeType });
+  } catch {
+    return null;
+  }
+}
+
+function canvasToBlob(canvas: HTMLCanvasElement, mimeType: string, quality: number): Promise<Blob | null> {
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), mimeType, quality);
+  });
+}
+
 /**
- * Compresses large raster screenshots (e.g. tall full-page landing page captures)
- * so multiple full-page screenshots fit comfortably inside browser localStorage.
- * SVGs and small images (< 450 KB) are kept untouched.
+ * Prepares an image for cloud Blob upload / IndexedDB storage.
+ * Keeps SVGs and compact images (< 450 KB) untouched; encodes oversized raster
+ * captures (such as full-page landing page screenshots) to sharp WebP Blobs
+ * comfortably below the 5 MB serverless upload cap.
  */
-export async function optimizeImageUpload(file: File): Promise<string> {
-  const rawDataUrl = await readFileAsDataUrl(file);
-  if (file.type === 'image/svg+xml' || file.size <= 450 * 1024) {
-    return rawDataUrl;
+export async function optimizeImageForStorage(file: File): Promise<PreparedUploadFile> {
+  const maxDirectBytes = 3.8 * 1024 * 1024;
+  if (file.type === 'image/svg+xml' || (file.size <= 450 * 1024 && file.type.startsWith('image/'))) {
+    return {
+      blob: file,
+      mimeType: file.type || 'image/png',
+      fileName: file.name,
+      size: file.size,
+    };
   }
 
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => {
-      try {
-        const maxWidth = 1280;
-        const maxCanvasHeight = 14000;
-        let scale = img.naturalWidth > maxWidth ? maxWidth / img.naturalWidth : 1;
-        if (img.naturalHeight * scale > maxCanvasHeight) {
-          scale = maxCanvasHeight / img.naturalHeight;
-        }
+  try {
+    const rawDataUrl = await readFileAsDataUrl(file);
+    const loadedImg = await new Promise<HTMLImageElement | null>((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = rawDataUrl;
+    });
 
-        const targetWidth = Math.max(1, Math.round(img.naturalWidth * scale));
-        const targetHeight = Math.max(1, Math.round(img.naturalHeight * scale));
+    if (!loadedImg || !loadedImg.naturalWidth || !loadedImg.naturalHeight) {
+      return {
+        blob: file,
+        mimeType: file.type || 'image/png',
+        fileName: file.name,
+        size: file.size,
+      };
+    }
 
-        const canvas = document.createElement('canvas');
-        canvas.width = targetWidth;
-        canvas.height = targetHeight;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(rawDataUrl);
-          return;
-        }
+    const maxWidth = 1440;
+    const maxCanvasHeight = 14000;
+    let scale = loadedImg.naturalWidth > maxWidth ? maxWidth / loadedImg.naturalWidth : 1;
+    if (loadedImg.naturalHeight * scale > maxCanvasHeight) {
+      scale = maxCanvasHeight / loadedImg.naturalHeight;
+    }
 
-        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-        const compressed = canvas.toDataURL('image/webp', 0.82);
-        resolve(compressed.length < rawDataUrl.length ? compressed : rawDataUrl);
-      } catch {
-        resolve(rawDataUrl);
-      }
-    };
-    img.onerror = () => resolve(rawDataUrl);
-    img.src = rawDataUrl;
-  });
+    const targetWidth = Math.max(1, Math.round(loadedImg.naturalWidth * scale));
+    const targetHeight = Math.max(1, Math.round(loadedImg.naturalHeight * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return {
+        blob: file,
+        mimeType: file.type || 'image/png',
+        fileName: file.name,
+        size: file.size,
+      };
+    }
+
+    ctx.drawImage(loadedImg, 0, 0, targetWidth, targetHeight);
+
+    let candidate = await canvasToBlob(canvas, 'image/webp', 0.85);
+    if (candidate && candidate.size > maxDirectBytes) {
+      candidate = await canvasToBlob(canvas, 'image/webp', 0.72);
+    }
+    if (candidate && (candidate.size < file.size || file.size > maxDirectBytes)) {
+      const baseName = file.name.replace(/\.[^.]+$/, '') || 'upload';
+      return {
+        blob: candidate,
+        mimeType: candidate.type || 'image/webp',
+        fileName: `${baseName}.webp`,
+        size: candidate.size,
+      };
+    }
+  } catch {
+    // Fall through to original file
+  }
+
+  return {
+    blob: file,
+    mimeType: file.type || 'image/png',
+    fileName: file.name,
+    size: file.size,
+  };
+}
+
+/**
+ * Legacy helper returning a compressed data URL for IndexedDB / offline previews.
+ */
+export async function optimizeImageUpload(file: File): Promise<string> {
+  const prepared = await optimizeImageForStorage(file);
+  return readFileAsDataUrl(prepared.blob);
 }
 
 export function formatBytes(bytes: number): string {

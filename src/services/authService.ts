@@ -1,13 +1,10 @@
 /**
- * AUTH SERVICE — SALTED SHA-256 FRONTEND AUTHENTICATION LAYER
+ * AUTH SERVICE — SALTED SHA-256 + SERVER HMAC SESSION LAYER
  *
- * SECURITY HONESTY NOTE:
- * In a pure frontend-only React app (without a backend API or edge auth provider),
- * credentials changed in the UI are saved as salted SHA-256 hashes in this browser's
- * localStorage. While this hides the plaintext password and blocks casual visitors,
- * true server-enforced security for public deployments requires:
- *   1) Build-time hashed credentials via `.env.local` (VITE_ADMIN_EMAIL / VITE_ADMIN_PASSWORD_HASH), AND/OR
- *   2) A real auth provider (Cloudflare Zero Trust Access on `/admin`, Supabase Auth, Firebase Auth, or backend JWT).
+ * Uses `/api/admin/login`, `/api/admin/session`, and `/api/admin/credentials` when
+ * deployed to Netlify or running with `npm run smtp` so edits in `/admin` authorize
+ * directly against Netlify Blobs / server storage, with local Web Crypto fallback
+ * for standalone offline Vite development.
  */
 
 const CREDS_KEY = 'aryan_hans_admin_creds_v2';
@@ -92,7 +89,6 @@ export function clearLoginGuard(): void {
 }
 
 export function getActiveCredentials(): StoredCredentials {
-  // 1. Browser-updated credentials take priority on the admin's device
   try {
     const raw = localStorage.getItem(CREDS_KEY);
     if (raw) {
@@ -105,7 +101,6 @@ export function getActiveCredentials(): StoredCredentials {
     // Fall through
   }
 
-  // 2. Build-time environment variables override defaults in deployed bundles
   const envEmail = import.meta.env.VITE_ADMIN_EMAIL as string | undefined;
   const envSalt = import.meta.env.VITE_ADMIN_SALT as string | undefined;
   const envHash = import.meta.env.VITE_ADMIN_PASSWORD_HASH as string | undefined;
@@ -119,7 +114,6 @@ export function getActiveCredentials(): StoredCredentials {
     };
   }
 
-  // 3. Default credentials fallback
   return {
     email: DEFAULT_EMAIL,
     salt: DEFAULT_SALT,
@@ -138,7 +132,13 @@ export function getLockoutRemainingSeconds(): number {
 export async function verifyAdminLogin(
   emailInput: string,
   passwordInput: string,
-): Promise<{ ok: boolean; error?: string; lockedSeconds?: number }> {
+): Promise<{
+  ok: boolean;
+  error?: string;
+  lockedSeconds?: number;
+  apiToken?: string;
+  tokenExpiresAt?: string;
+}> {
   const lockedSeconds = getLockoutRemainingSeconds();
   if (lockedSeconds > 0) {
     return {
@@ -146,6 +146,45 @@ export async function verifyAdminLogin(
       lockedSeconds,
       error: `Too many failed attempts. Please wait ${lockedSeconds}s before trying again.`,
     };
+  }
+
+  // Try backend /api/admin/login first when available (Netlify Functions or local dev API)
+  try {
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: emailInput.trim().toLowerCase(), password: passwordInput }),
+    });
+    const ct = res.headers.get('content-type') || '';
+    if (ct.includes('application/json')) {
+      const payload = (await res.json()) as {
+        ok?: boolean;
+        token?: string;
+        expiresAt?: string;
+        error?: string;
+        lockedSeconds?: number;
+      };
+      if (res.ok && payload.ok && payload.token) {
+        clearLoginGuard();
+        return {
+          ok: true,
+          apiToken: payload.token,
+          tokenExpiresAt: payload.expiresAt,
+        };
+      }
+      if (res.status === 429 && payload.lockedSeconds) {
+        saveGuard({ failures: 0, lockedUntil: Date.now() + payload.lockedSeconds * 1000 });
+      }
+      if (res.status === 401 || res.status === 429 || res.status === 400) {
+        return {
+          ok: false,
+          lockedSeconds: payload.lockedSeconds,
+          error: payload.error || 'Invalid email or password.',
+        };
+      }
+    }
+  } catch {
+    // Fall back to client-side verification when backend is offline (standalone Vite)
   }
 
   const active = getActiveCredentials();
@@ -183,6 +222,22 @@ export async function verifyAdminLogin(
   };
 }
 
+export async function verifyServerToken(token: string): Promise<{ reachable: boolean; valid: boolean }> {
+  try {
+    const res = await fetch('/api/admin/session', {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    });
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) {
+      return { reachable: false, valid: true };
+    }
+    return { reachable: true, valid: res.ok };
+  } catch {
+    return { reachable: false, valid: true };
+  }
+}
+
 export function validatePasswordStrength(password: string): string | null {
   if (password.length < 8) {
     return 'New password must be at least 8 characters long.';
@@ -197,7 +252,58 @@ export async function updateAdminCredentials(params: {
   currentPassword: string;
   newEmail: string;
   newPassword: string;
-}): Promise<{ ok: boolean; error?: string; savedCreds?: StoredCredentials }> {
+  apiToken?: string;
+}): Promise<{
+  ok: boolean;
+  error?: string;
+  savedCreds?: StoredCredentials;
+  apiToken?: string;
+  tokenExpiresAt?: string;
+}> {
+  if (params.apiToken) {
+    try {
+      const res = await fetch('/api/admin/credentials', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${params.apiToken}`,
+        },
+        body: JSON.stringify({
+          currentPassword: params.currentPassword,
+          newEmail: params.newEmail,
+          newPassword: params.newPassword,
+        }),
+      });
+      const ct = res.headers.get('content-type') || '';
+      if (ct.includes('application/json')) {
+        const payload = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          token?: string;
+          expiresAt?: string;
+          savedCreds?: Omit<StoredCredentials, 'source'>;
+        };
+        if (!res.ok || !payload.ok || !payload.savedCreds) {
+          return { ok: false, error: payload.error || 'Failed to update server credentials.' };
+        }
+        try {
+          localStorage.setItem(CREDS_KEY, JSON.stringify(payload.savedCreds));
+          clearLoginGuard();
+        } catch {
+          // Non-fatal
+        }
+        return {
+          ok: true,
+          savedCreds: { ...payload.savedCreds, source: 'browser' },
+          apiToken: payload.token,
+          tokenExpiresAt: payload.expiresAt,
+        };
+      }
+    } catch {
+      // Fall back to local browser credential storage
+    }
+  }
+
   const active = getActiveCredentials();
   const currentHash = await computeSaltedHash(active.salt, params.currentPassword);
 

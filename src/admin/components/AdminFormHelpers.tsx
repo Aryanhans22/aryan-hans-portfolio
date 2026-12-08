@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertCircle, ArrowDown, ArrowUp, RotateCcw, Save } from 'lucide-react';
 import { GradientButton } from '../../components/GradientButton';
+import { usePortfolio } from '../../context/PortfolioContext';
 
 export const ADMIN_INPUT_CLASS =
   'w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-[var(--glass-border)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 focus:outline-none focus:border-[var(--accent-primary)] transition-colors';
@@ -51,7 +52,16 @@ export const SaveBar: React.FC<{
   onSave: () => void;
   onCancel: () => void;
   saveLabel?: string;
-}> = ({ dirty, onSave, onCancel, saveLabel = 'Save Changes' }) => (
+}> = ({ dirty, onSave, onCancel, saveLabel = 'Save Changes' }) => {
+  const { storageBackend } = usePortfolio();
+  const savedText =
+    storageBackend === 'netlify-blobs'
+      ? 'All changes synced to Netlify Blobs cloud storage'
+      : storageBackend === 'local-fs'
+        ? 'All changes saved to local server & IndexedDB'
+        : 'All changes saved to browser IndexedDB';
+
+  return (
   <div className="sticky bottom-4 z-20 glass-surface-strong rounded-2xl p-4 border border-[var(--glass-border)] shadow-2xl flex flex-wrap items-center justify-between gap-3">
     <div className="flex items-center gap-2 text-xs">
       {dirty ? (
@@ -60,7 +70,7 @@ export const SaveBar: React.FC<{
           Unsaved changes
         </span>
       ) : (
-        <span className="text-[var(--text-secondary)]">All changes saved to browser storage</span>
+        <span className="text-[var(--text-secondary)]">{savedText}</span>
       )}
     </div>
 
@@ -75,7 +85,8 @@ export const SaveBar: React.FC<{
       </GradientButton>
     </div>
   </div>
-);
+  );
+};
 
 export const ReorderButtons: React.FC<{
   index: number;

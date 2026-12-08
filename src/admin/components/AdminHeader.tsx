@@ -1,8 +1,14 @@
 import React, { useRef } from 'react';
 import {
+  AlertTriangle,
+  CheckCircle2,
   Clock,
+  Cloud,
+  CloudUpload,
+  Database,
   Download,
   ExternalLink,
+  Loader2,
   LogOut,
   Menu,
   RotateCcw,
@@ -25,7 +31,16 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   onOpenMobileSidebar,
   onRequestReset,
 }) => {
-  const { data, importConfiguration, logoutAdmin, addToast } = usePortfolio();
+  const {
+    data,
+    storageBackend,
+    syncStatus,
+    lastSyncError,
+    syncToCloud,
+    importConfiguration,
+    logoutAdmin,
+    addToast,
+  } = usePortfolio();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const currentLabel =
@@ -52,6 +67,79 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
     minute: '2-digit',
   });
 
+  const renderSyncPill = () => {
+    if (syncStatus === 'syncing') {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--accent-primary)]/15 border border-[var(--accent-primary)]/30 text-[11px] font-medium text-[#FDE047]">
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          <span>Syncing Cloud...</span>
+        </span>
+      );
+    }
+
+    if (syncStatus === 'auth-required') {
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            logoutAdmin();
+            addToast({
+              type: 'info',
+              title: 'Sign In to Enable Cloud Sync',
+              description: 'Sign in once to unlock direct Netlify Blobs publishing.',
+            });
+          }}
+          title={lastSyncError || 'Re-authenticate to publish local changes to Netlify Blobs'}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-[11px] font-medium text-amber-200 hover:bg-amber-500/30 cursor-pointer"
+        >
+          <AlertTriangle className="w-3.5 h-3.5" />
+          <span>Re-login to Sync Cloud</span>
+        </button>
+      );
+    }
+
+    if (syncStatus === 'unsynced' || syncStatus === 'error') {
+      return (
+        <button
+          type="button"
+          onClick={() => void syncToCloud()}
+          title={lastSyncError || 'Publish local edits to Netlify Blobs'}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-[11px] font-medium text-amber-200 hover:bg-amber-500/30 cursor-pointer"
+        >
+          <CloudUpload className="w-3.5 h-3.5" />
+          <span>{syncStatus === 'error' ? 'Retry Cloud Sync' : 'Publish to Cloud'}</span>
+        </button>
+      );
+    }
+
+    if (storageBackend === 'netlify-blobs' || storageBackend === 'local-fs') {
+      return (
+        <span
+          title={
+            storageBackend === 'netlify-blobs'
+              ? 'All edits and uploads are synced live via Netlify Blobs'
+              : 'Synced with local CMS server (.local-cms) and IndexedDB'
+          }
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-medium text-emerald-300"
+        >
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          <Cloud className="w-3.5 h-3.5" />
+          <span>{storageBackend === 'netlify-blobs' ? 'Cloud Synced' : 'Server Synced'}</span>
+        </span>
+      );
+    }
+
+    return (
+      <span
+        title="Saved locally in high-capacity browser IndexedDB"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-surface text-[11px] font-medium text-[var(--text-secondary)]"
+      >
+        <Database className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+        <span>IndexedDB Local</span>
+      </span>
+    );
+  };
+
   return (
     <header className="sticky top-0 z-30 glass-surface-strong border-b border-[var(--glass-border)] px-4 sm:px-6 py-3.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -77,6 +165,8 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {renderSyncPill()}
+
           <input
             ref={fileInputRef}
             type="file"

@@ -50,6 +50,10 @@ export const ProjectsManagerModule: React.FC = () => {
       setHighlightsText(project.highlights.join('\n'));
     } else {
       setIsNew(true);
+      const fallbackImageId =
+        data.media.find((m) => m.category === 'project')?.id ??
+        data.media[0]?.id ??
+        'media-proj-etech';
       setEditing({
         id: generateId('proj'),
         title: '',
@@ -61,7 +65,7 @@ export const ProjectsManagerModule: React.FC = () => {
         shortDescription: '',
         fullDescription: '',
         highlights: [],
-        imageId: 'media-proj-etech',
+        imageId: fallbackImageId,
         featured: true,
         visible: true,
         order: sorted.length + 1,
