@@ -1,7 +1,7 @@
 import { PortfolioData } from '../types/portfolio';
 
 export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
-  version: 1,
+  version: 2,
   lastSavedAt: new Date().toISOString(),
   settings: {
     siteName: 'ARYAN HANS',
@@ -253,6 +253,28 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       order: 3,
     },
     {
+      id: 'proj-drjaydev',
+      title: 'Dr. Jaydev Panchawagh',
+      category: 'Healthcare & CRM Website',
+      date: '2026',
+      technologies: ['GoHighLevel', 'Custom UI', 'CRM Automation', 'Lead Flows'],
+      liveUrl: 'https://drjaydev.com',
+      shortDescription:
+        'Multi-page neurosurgery practice website in Pune for Brain, Spine & MVD specialist Dr. Jaydev Panchawagh with specialty guides and patient enquiry workflows.',
+      fullDescription:
+        'Built a comprehensive GoHighLevel healthcare website for senior neurosurgeon Dr. Jaydev Panchawagh (Praavi Medicare, Pune) covering Brain Surgery, Spine Surgery, and Microvascular Decompression (MVD). Structured mega-menu treatment navigation, animated practice outcome counters, patient journey steps, testimonial carousels, blog/media hubs, and automated patient enquiry and WhatsApp consultation flows.',
+      highlights: [
+        'Structured Brain Surgery, Spine Surgery & MVD condition mega-menus',
+        'Outcome counters spotlighting 27+ years & 10,000+ surgical procedures',
+        'Patient testimonials, medical blog library, media coverage & procedure FAQs',
+        'GoHighLevel enquiry forms, WhatsApp booking & automated CRM lead capture',
+      ],
+      imageId: 'media-proj-drjaydev',
+      featured: true,
+      visible: true,
+      order: 4,
+    },
+    {
       id: 'proj-drcalm',
       title: 'Drcalm.world',
       category: 'Business Website & CRM Funnel',
@@ -271,7 +293,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       imageId: 'media-proj-drcalm',
       featured: true,
       visible: true,
-      order: 4,
+      order: 5,
     },
     {
       id: 'proj-basarmir',
@@ -292,7 +314,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       imageId: 'media-proj-basarmir',
       featured: false,
       visible: true,
-      order: 5,
+      order: 6,
     },
     {
       id: 'proj-safarbuddy',
@@ -313,7 +335,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       imageId: 'media-proj-safarbuddy',
       featured: true,
       visible: true,
-      order: 6,
+      order: 7,
     },
     {
       id: 'proj-aurolingua',
@@ -334,7 +356,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       imageId: 'media-proj-aurolingua',
       featured: true,
       visible: true,
-      order: 7,
+      order: 8,
     },
     {
       id: 'proj-landingpages',
@@ -355,7 +377,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       imageId: 'media-proj-landingpages',
       featured: true,
       visible: true,
-      order: 8,
+      order: 9,
     },
   ],
   education: [
@@ -613,6 +635,15 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       category: 'project',
       alt: 'Drcalm.world GoHighLevel website and CRM funnel preview',
       createdAt: '2026-01-01T00:00:00.000Z',
+      isDefault: true,
+    },
+    {
+      id: 'media-proj-drjaydev',
+      name: 'Dr. Jaydev Panchawagh Preview',
+      url: '/images/project-drjaydev.png',
+      category: 'project',
+      alt: 'Dr. Jaydev Panchawagh neurosurgeon GoHighLevel website preview',
+      createdAt: '2026-12-08T00:00:00.000Z',
       isDefault: true,
     },
     {

@@ -57,9 +57,32 @@ export function sanitizePortfolioData(raw: unknown): PortfolioData {
   }
 
   const def = structuredClone(DEFAULT_PORTFOLIO_DATA);
+  const rawVersion = typeof raw.version === 'number' ? raw.version : 1;
+
+  let projects = Array.isArray(raw.projects) ? raw.projects : def.projects;
+  let media = Array.isArray(raw.media) && raw.media.length > 0 ? raw.media : def.media;
+
+  // Non-destructively merge newly shipped built-in projects/media for existing version 1 caches
+  if (rawVersion < def.version) {
+    const existingProjectIds = new Set(
+      projects.map((p) => (isPlainObject(p) && typeof p.id === 'string' ? p.id : '')),
+    );
+    const additions = def.projects.filter((p) => !existingProjectIds.has(p.id));
+    if (additions.length > 0) {
+      projects = [...projects, ...additions];
+    }
+
+    const existingMediaIds = new Set(
+      media.map((m) => (isPlainObject(m) && typeof m.id === 'string' ? m.id : '')),
+    );
+    const mediaAdditions = def.media.filter((m) => !existingMediaIds.has(m.id));
+    if (mediaAdditions.length > 0) {
+      media = [...media, ...mediaAdditions];
+    }
+  }
 
   return {
-    version: typeof raw.version === 'number' ? raw.version : def.version,
+    version: Math.max(rawVersion, def.version),
     lastSavedAt: typeof raw.lastSavedAt === 'string' ? raw.lastSavedAt : def.lastSavedAt,
     settings: isPlainObject(raw.settings)
       ? {
@@ -96,7 +119,7 @@ export function sanitizePortfolioData(raw: unknown): PortfolioData {
       : def.about,
     skills: Array.isArray(raw.skills) ? raw.skills : def.skills,
     experience: Array.isArray(raw.experience) ? raw.experience : def.experience,
-    projects: Array.isArray(raw.projects) ? raw.projects : def.projects,
+    projects,
     education: Array.isArray(raw.education) ? raw.education : def.education,
     leadership: Array.isArray(raw.leadership) ? raw.leadership : def.leadership,
     languages: Array.isArray(raw.languages)
@@ -128,7 +151,7 @@ export function sanitizePortfolioData(raw: unknown): PortfolioData {
       : def.navigation,
     seo: isPlainObject(raw.seo) ? { ...def.seo, ...raw.seo } : def.seo,
     theme: isPlainObject(raw.theme) ? { ...def.theme, ...raw.theme } : def.theme,
-    media: Array.isArray(raw.media) && raw.media.length > 0 ? raw.media : def.media,
+    media,
     resume: isPlainObject(raw.resume) ? { ...def.resume, ...raw.resume } : def.resume,
     recentChanges: Array.isArray(raw.recentChanges) ? raw.recentChanges : def.recentChanges,
   };
