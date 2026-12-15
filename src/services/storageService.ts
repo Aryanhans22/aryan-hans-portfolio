@@ -47,6 +47,18 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function normalizeProjectUrlKey(url: unknown): string {
+  if (typeof url !== 'string' || !url.trim()) return '';
+  try {
+    const parsed = new URL(url.trim());
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+    const path = parsed.pathname.replace(/\/+$/, '').toLowerCase();
+    return `${host}${path}`;
+  } catch {
+    return url.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '');
+  }
+}
+
 /**
  * Safely merges persisted data over DEFAULT_PORTFOLIO_DATA so missing or invalid fields
  * from older exports or corrupted storage never crash the UI.
@@ -62,14 +74,47 @@ export function sanitizePortfolioData(raw: unknown): PortfolioData {
   let projects = Array.isArray(raw.projects) ? raw.projects : def.projects;
   let media = Array.isArray(raw.media) && raw.media.length > 0 ? raw.media : def.media;
 
-  // Non-destructively merge newly shipped built-in projects/media for existing version 1 caches
+  // Non-destructively merge newly shipped built-in projects/media for older cached versions
   if (rawVersion < def.version) {
     const existingProjectIds = new Set(
       projects.map((p) => (isPlainObject(p) && typeof p.id === 'string' ? p.id : '')),
     );
-    const additions = def.projects.filter((p) => !existingProjectIds.has(p.id));
+    const existingUrlKeys = new Set(
+      projects
+        .map((p) => (isPlainObject(p) ? normalizeProjectUrlKey(p.liveUrl) : ''))
+        .filter(Boolean),
+    );
+
+    if (rawVersion < 3) {
+      projects = projects.map((p) => {
+        if (isPlainObject(p) && p.id === 'proj-basarmir' && (!p.liveUrl || p.liveUrl === '')) {
+          return { ...p, liveUrl: 'https://basarmir.com/' };
+        }
+        return p;
+      });
+      existingUrlKeys.add('basarmir.com');
+    }
+
+    const additions = def.projects.filter((p) => {
+      if (existingProjectIds.has(p.id)) return false;
+      const urlKey = normalizeProjectUrlKey(p.liveUrl);
+      return !urlKey || !existingUrlKeys.has(urlKey);
+    });
     if (additions.length > 0) {
       projects = [...projects, ...additions];
+    }
+
+    if (rawVersion < 3) {
+      media = media.map((m) => {
+        if (
+          isPlainObject(m) &&
+          m.id === 'media-proj-basarmir' &&
+          m.url === '/images/project-basarmir.svg'
+        ) {
+          return { ...m, url: '/images/project-basarmir.png' };
+        }
+        return m;
+      });
     }
 
     const existingMediaIds = new Set(

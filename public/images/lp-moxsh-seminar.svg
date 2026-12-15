@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#F6F1EE"/>
+  <rect x="130" y="24" width="540" height="66" rx="14" fill="#9D2449"/>
+  <text x="400" y="54" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="22" font-weight="800">Unlock Your Inner Peace with</text>
+  <text x="400" y="78" text-anchor="middle" fill="#FDE68A" font-family="sans-serif" font-size="18" font-weight="700">Reiki Energy Healing</text>
+  <text x="400" y="118" text-anchor="middle" fill="#374151" font-family="sans-serif" font-size="13" font-weight="600">Balance Mind, Body &amp; Spirit · 7-Hour Offline Immersion</text>
+  <!-- Center Seminar Layout -->
+  <rect x="64" y="146" width="330" height="218" rx="14" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="86" y="182" fill="#9D2449" font-family="sans-serif" font-size="14" font-weight="700">Schedule &amp; Cities</text>
+  <rect x="86" y="200" width="286" height="52" rx="10" fill="#FDF2F8"/>
+  <text x="102" y="224" fill="#1F2937" font-family="sans-serif" font-size="12" font-weight="700">Thane Seminar</text>
+  <text x="102" y="242" fill="#4B5563" font-family="sans-serif" font-size="11">Sunday · 10:00 AM to 5:00 PM</text>
+  <rect x="86" y="264" width="286" height="52" rx="10" fill="#FDF2F8"/>
+  <text x="102" y="288" fill="#1F2937" font-family="sans-serif" font-size="12" font-weight="700">Pune Seminar</text>
+  <text x="102" y="306" fill="#4B5563" font-family="sans-serif" font-size="11">Saturday · 1:00 PM to 6:00 PM</text>
+  <rect x="414" y="146" width="322" height="218" rx="14" fill="#1F2937"/>
+  <circle cx="575" cy="246" r="26" fill="#9D2449"/>
+  <polygon points="568,234 568,258 588,246" fill="#FFFFFF"/>
+  <text x="575" y="330" text-anchor="middle" fill="#F3F4F6" font-family="sans-serif" font-size="12">Guided Reiki &amp; Energy Alignment Video</text>
+  <rect x="210" y="394" width="380" height="48" rx="12" fill="#9D2449"/>
+  <text x="400" y="423" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="14" font-weight="700">Reserve Your Seat Now (Limited Seats)</text>
+  <text x="400" y="472" text-anchor="middle" fill="#6B7280" font-family="sans-serif" font-size="11">energyhealing.moxshlife.org/seminar/</text>
+</svg>

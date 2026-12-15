@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Layers, Search } from 'lucide-react';
+import { Globe, Layers, Rocket, Search } from 'lucide-react';
 import { ProjectCard } from '../components/ProjectCard';
 import { ProjectModal } from '../components/ProjectModal';
 import { SectionHeading } from '../components/SectionHeading';
@@ -10,6 +10,51 @@ import {
   ProjectFilterOption,
   resolveProjectFilterGroup,
 } from '../utils/fileUtils';
+
+interface ProjectSubGridProps {
+  id?: string;
+  title: string;
+  subtitle: string;
+  count: number;
+  icon: React.ReactNode;
+  items: ProjectItem[];
+  onSelect: (project: ProjectItem) => void;
+}
+
+const ProjectSubGrid: React.FC<ProjectSubGridProps> = ({
+  id,
+  title,
+  subtitle,
+  count,
+  icon,
+  items,
+  onSelect,
+}) => (
+  <div id={id} className="space-y-6">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-[var(--accent-primary)]/15 border border-[var(--accent-primary)]/30 flex items-center justify-center text-[var(--accent-primary)]">
+          {icon}
+        </div>
+        <div>
+          <h3 className="font-heading text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
+            {title}
+          </h3>
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">{subtitle}</p>
+        </div>
+      </div>
+      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-white/[0.04] border border-white/10 text-[var(--accent-primary)]">
+        {count} {count === 1 ? 'Project' : 'Projects'}
+      </span>
+    </div>
+
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {items.map((project, idx) => (
+        <ProjectCard key={project.id} project={project} index={idx} onSelect={onSelect} />
+      ))}
+    </div>
+  </div>
+);
 
 export const ProjectsSection: React.FC = () => {
   const { data } = usePortfolio();
@@ -25,7 +70,19 @@ export const ProjectsSection: React.FC = () => {
     [data.projects],
   );
 
-  const categories = PROJECT_FILTER_CATEGORIES;
+  const categoryCounts = useMemo(() => {
+    let websites = 0;
+    let funnels = 0;
+    for (const p of visibleProjects) {
+      if (resolveProjectFilterGroup(p) === 'Websites') websites += 1;
+      else funnels += 1;
+    }
+    return {
+      All: visibleProjects.length,
+      Websites: websites,
+      'Funnel & Landing Pages': funnels,
+    };
+  }, [visibleProjects]);
 
   const filteredProjects = useMemo(() => {
     return visibleProjects.filter((p) => {
@@ -39,12 +96,24 @@ export const ProjectsSection: React.FC = () => {
         !q ||
         p.title.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
+        p.liveUrl.toLowerCase().includes(q) ||
         p.shortDescription.toLowerCase().includes(q) ||
         p.technologies.some((t) => t.toLowerCase().includes(q));
 
       return matchesCategory && matchesSearch;
     });
   }, [visibleProjects, selectedCategory, searchQuery]);
+
+  const filteredWebsites = useMemo(
+    () => filteredProjects.filter((p) => resolveProjectFilterGroup(p) === 'Websites'),
+    [filteredProjects],
+  );
+
+  const filteredLandingPages = useMemo(
+    () =>
+      filteredProjects.filter((p) => resolveProjectFilterGroup(p) === 'Funnel & Landing Pages'),
+    [filteredProjects],
+  );
 
   if (!data.settings.sectionVisibility.projects) return null;
 
@@ -55,7 +124,7 @@ export const ProjectsSection: React.FC = () => {
           eyebrow="Selected Work"
           title="Featured"
           highlight="Projects"
-          subtitle="Real client websites, e-commerce platforms, booking portals, and GoHighLevel funnels delivered across multiple industries."
+          subtitle="Real client websites, e-commerce platforms, booking portals, and GoHighLevel & WordPress conversion landing pages delivered across multiple industries."
         />
 
         {/* Highlight Banner + Search/Filter */}
@@ -73,45 +142,77 @@ export const ProjectsSection: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter by name or stack..."
+              placeholder="Filter by name, domain or stack..."
               aria-label="Filter projects"
               className="w-full pl-10 pr-4 py-2.5 rounded-full glass-surface text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent-primary)]"
             />
           </div>
         </div>
 
-        {/* Category Pills */}
+        {/* Category Pills (Strictly 3 Tabs: All, Websites, Funnel & Landing Pages) */}
         <div className="flex flex-wrap gap-2 mb-10">
-          {categories.map((cat) => {
+          {PROJECT_FILTER_CATEGORIES.map((cat) => {
             const active = selectedCategory === cat;
             return (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                   active
                     ? 'bg-gradient-to-r from-[#FACC15] to-[var(--accent-primary)] text-[#0B0B0E] font-semibold shadow-md'
                     : 'glass-surface !rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                {cat}
+                <span>{cat}</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                    active ? 'bg-black/15 text-[#0B0B0E]' : 'bg-white/[0.06] text-[var(--text-secondary)]'
+                  }`}
+                >
+                  {categoryCounts[cat]}
+                </span>
               </button>
             );
           })}
         </div>
 
-        {/* Grid */}
+        {/* Sectioned Projects & Landing Pages Display */}
         {filteredProjects.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredProjects.map((project, idx) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                index={idx}
-                onSelect={setActiveProject}
-              />
-            ))}
+          <div className="space-y-16">
+            {[
+              {
+                key: 'Websites' as const,
+                id: 'websites',
+                title: 'Websites',
+                subtitle:
+                  'Full multi-page websites, client portals, e-commerce stores & CRM hubs built on GoHighLevel and WordPress.',
+                icon: <Globe className="w-5 h-5" />,
+                items: filteredWebsites,
+              },
+              {
+                key: 'Funnel & Landing Pages' as const,
+                id: 'landing-pages',
+                title: 'Funnel & Landing Pages',
+                subtitle:
+                  'Conversion-focused webinar, VSL, workshop, seminar & lead-generation pages crafted on GoHighLevel and WordPress.',
+                icon: <Rocket className="w-5 h-5" />,
+                items: filteredLandingPages,
+              },
+            ]
+              .filter((sec) => (selectedCategory === 'All' || selectedCategory === sec.key) && sec.items.length > 0)
+              .map((sec) => (
+                <ProjectSubGrid
+                  key={sec.key}
+                  id={sec.id}
+                  title={sec.title}
+                  subtitle={sec.subtitle}
+                  count={sec.items.length}
+                  icon={sec.icon}
+                  items={sec.items}
+                  onSelect={setActiveProject}
+                />
+              ))}
           </div>
         ) : (
           <div className="glass-surface rounded-3xl p-10 text-center">

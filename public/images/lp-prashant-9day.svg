@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#FFFFFF"/>
+  <rect width="800" height="44" fill="#09090B"/>
+  <text x="400" y="27" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="13" font-weight="700">What If One Skill Could Change Your <tspan fill="#EF4444">Entire Marketing Career?</tspan></text>
+  <text x="400" y="92" text-anchor="middle" fill="#111827" font-family="sans-serif" font-size="24" font-weight="800">Learn Profitable <tspan fill="#DC2626">YouTube Ads Strategies</tspan> in 9 Days</text>
+  <text x="400" y="124" text-anchor="middle" fill="#111827" font-family="sans-serif" font-size="22" font-weight="800"><tspan fill="#DC2626">100% Live</tspan>, &amp; Run Ads That Actually Convert</text>
+  <line x1="280" y1="146" x2="520" y2="146" stroke="#DC2626" stroke-width="2.5"/>
+  <!-- Left Video -->
+  <rect x="56" y="176" width="330" height="206" rx="14" fill="#84824E"/>
+  <circle cx="221" cy="279" r="28" fill="#111827" fill-opacity="0.8"/>
+  <polygon points="214,267 214,291 234,279" fill="#FFFFFF"/>
+  <text x="221" y="356" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="12" font-weight="600">9-Day Live Bootcamp Overview</text>
+  <!-- Right Offer Copy & CTA -->
+  <rect x="412" y="176" width="332" height="206" rx="14" fill="#F9FAFB" stroke="#E5E7EB"/>
+  <text x="434" y="212" fill="#111827" font-family="sans-serif" font-size="13" font-weight="700">For Agency Owners &amp; Marketers</text>
+  <text x="434" y="236" fill="#4B5563" font-family="sans-serif" font-size="12">• 9-Day Live YouTube Ads Curriculum</text>
+  <text x="434" y="258" fill="#4B5563" font-family="sans-serif" font-size="12">• 300+ Clients · 870k+ Leads Proven Framework</text>
+  <text x="434" y="280" fill="#4B5563" font-family="sans-serif" font-size="12">• Capped at 50 Live Cohort Seats</text>
+  <rect x="434" y="308" width="288" height="44" rx="10" fill="#22C55E"/>
+  <text x="578" y="335" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="13" font-weight="700">Reserve Your Spot Now</text>
+  <text x="400" y="446" text-anchor="middle" fill="#6B7280" font-family="sans-serif" font-size="12">prashantnirmal.in/youtube-ads/ · WordPress + Elementor + WooCommerce</text>
+</svg>
