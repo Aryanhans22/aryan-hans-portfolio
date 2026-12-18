@@ -14,7 +14,7 @@ interface ProjectCardProps {
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onSelect }) => {
   const { resolveMediaUrl } = usePortfolio();
-  const imageUrl = resolveMediaUrl(project.imageId, '/images/project-etech.svg');
+  const imageUrl = resolveMediaUrl(project.imageId, '/images/project-etech.svg?v=5');
   const hasPrimaryUrl = isValidUrl(project.liveUrl);
   const prefersReduced = useReducedMotion();
 

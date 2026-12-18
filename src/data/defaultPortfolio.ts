@@ -1031,7 +1031,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-proj-etech',
       name: 'Etech Global Solution Preview',
-      url: '/images/project-etech.svg',
+      url: '/images/project-etech.svg?v=5',
       category: 'project',
       alt: 'Etech Global Solution corporate training website preview',
       createdAt: '2026-01-01T00:00:00.000Z',
@@ -1040,7 +1040,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-proj-intelicert',
       name: 'InteliCert Preview',
-      url: '/images/project-intelicert.svg',
+      url: '/images/project-intelicert.svg?v=5',
       category: 'project',
       alt: 'InteliCert certification and exam voucher website preview',
       createdAt: '2026-01-01T00:00:00.000Z',
@@ -1274,7 +1274,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-proj-aurolingua',
       name: 'Aurolingua Career Preview',
-      url: '/images/project-aurolingua.svg',
+      url: '/images/project-aurolingua.svg?v=5',
       category: 'project',
       alt: 'Aurolingua Career European job portal preview',
       createdAt: '2026-01-01T00:00:00.000Z',

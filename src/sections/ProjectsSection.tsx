@@ -94,16 +94,18 @@ export const ProjectsSection: React.FC = () => {
     };
 
     const schedule = () => {
-      const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
-      if (ric) {
-        ric(prefetchRemaining, { timeout: 1200 });
-      } else {
-        timerId = window.setTimeout(prefetchRemaining, 250);
-      }
+      timerId = window.setTimeout(() => {
+        const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+        if (ric) {
+          ric(prefetchRemaining, { timeout: 1200 });
+        } else {
+          prefetchRemaining();
+        }
+      }, 650);
     };
 
     if (document.readyState === 'complete') {
-      timerId = window.setTimeout(schedule, 150);
+      schedule();
     } else {
       window.addEventListener('load', schedule, { once: true });
     }
