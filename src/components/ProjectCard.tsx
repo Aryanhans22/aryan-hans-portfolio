@@ -97,9 +97,9 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onSele
             alt={`${project.title} preview`}
             width={960}
             height={600}
-            loading="eager"
+            loading={index < 3 ? 'eager' : 'lazy'}
             decoding="async"
-            fetchPriority={index < 3 ? 'auto' : 'low'}
+            fetchPriority={index === 0 ? 'auto' : 'low'}
             onLoad={measureScroll}
             onError={() => setImgFallback(true)}
             style={
@@ -125,11 +125,11 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onSele
 
           {/* Category & Featured badges */}
           <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-            <span className="px-3 py-1 rounded-full text-[11px] font-medium bg-[#0B0B0E]/85 backdrop-blur-md text-[var(--text-primary)] border border-white/15">
+            <span className="px-3 py-1 rounded-full text-[11px] font-medium bg-[#0B0B0E]/92 text-[var(--text-primary)] border border-white/15 shadow-sm">
               {project.category}
             </span>
             {project.featured && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0B0B0E]/85 backdrop-blur-md text-[#FDE047] border border-[var(--accent-primary)]/50 shadow-sm">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0B0B0E]/92 text-[#FDE047] border border-[var(--accent-primary)]/50 shadow-sm">
                 <Star className="w-3 h-3 fill-current" />
                 Featured
               </span>
@@ -139,7 +139,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onSele
           {/* Subtle full-page scroll hint when a tall LP screenshot is loaded */}
           {isScrollable && (
             <div
-              className={`pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium bg-[#0B0B0E]/85 backdrop-blur-md text-[#FDE047] border border-[var(--accent-primary)]/35 transition-opacity duration-300 ${
+              className={`pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium bg-[#0B0B0E]/92 text-[#FDE047] border border-[var(--accent-primary)]/35 transition-opacity duration-300 ${
                 isHovered ? 'opacity-0' : 'opacity-100'
               }`}
             >

@@ -8,6 +8,7 @@ import { useReducedMotion } from 'framer-motion';
  */
 export function useSmoothScroll(enabled = true) {
   const lenisRef = useRef<Lenis | null>(null);
+  const kickRafRef = useRef<() => void>(() => {});
   const prefersReduced = useReducedMotion();
 
   useEffect(() => {
@@ -23,7 +24,7 @@ export function useSmoothScroll(enabled = true) {
     }
 
     const lenis = new Lenis({
-      duration: 0.85,
+      duration: 0.8,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       touchMultiplier: 1.4,
@@ -32,16 +33,32 @@ export function useSmoothScroll(enabled = true) {
     lenisRef.current = lenis;
 
     let rafId = 0;
+    let activeUntil = 0;
     const raf = (time: number) => {
-      if (!document.hidden) {
-        lenis.raf(time);
+      lenis.raf(time);
+      if (performance.now() < activeUntil && !document.hidden) {
+        rafId = window.requestAnimationFrame(raf);
+      } else {
+        rafId = 0;
       }
-      rafId = window.requestAnimationFrame(raf);
     };
-    rafId = window.requestAnimationFrame(raf);
+
+    const kick = () => {
+      activeUntil = performance.now() + 1200;
+      if (!rafId && !document.hidden) {
+        rafId = window.requestAnimationFrame(raf);
+      }
+    };
+
+    kickRafRef.current = kick;
+    window.addEventListener('wheel', kick, { passive: true });
+    window.addEventListener('scroll', kick, { passive: true });
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('wheel', kick);
+      window.removeEventListener('scroll', kick);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      kickRafRef.current = () => {};
       lenis.destroy();
       lenisRef.current = null;
     };
@@ -54,9 +71,10 @@ export function useSmoothScroll(enabled = true) {
       if (!el) return;
 
       if (lenisRef.current && !prefersReduced) {
+        kickRafRef.current();
         lenisRef.current.scrollTo(el, {
           offset: -84,
-          duration: 1.1,
+          duration: 0.85,
         });
       } else {
         el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });

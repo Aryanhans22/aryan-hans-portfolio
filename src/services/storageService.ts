@@ -61,8 +61,12 @@ const LEGACY_IMAGE_UPGRADES: Record<string, string> = {
   '/images/project-coachlovenia.png': '/images/project-coachlovenia.webp',
   '/images/project-coachswarna.png': '/images/project-coachswarna.webp',
   '/images/project-digiocraft.png': '/images/project-digiocraft.webp',
+  '/images/project-divinegrace.svg': '/images/project-divinegrace.webp',
+  '/images/project-drcalm.svg': '/images/project-drcalm.webp',
   '/images/project-drjaydev.png': '/images/project-drjaydev.webp',
+  '/images/project-safarbuddy.svg': '/images/project-safarbuddy.webp',
   '/images/project-sevahealthcare.png': '/images/project-sevahealthcare.webp',
+  '/images/lp-moxsh-seminar.svg': '/images/lp-moxsh-seminar.webp',
 };
 
 function upgradeLegacyImageUrl(url: unknown): string | unknown {

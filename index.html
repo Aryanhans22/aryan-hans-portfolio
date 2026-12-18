@@ -11,10 +11,18 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
-    <link rel="preload" as="image" type="image/webp" href="/images/aryan-hero.webp" />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="/images/aryan-hero.webp" />
     <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body class="bg-[#070605] text-[#f6f1e7] antialiased selection:bg-[#e5a220]/30 selection:text-white">

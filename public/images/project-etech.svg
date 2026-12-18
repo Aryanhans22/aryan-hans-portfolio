@@ -1,54 +1,64 @@
 <svg width="800" height="500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
   <defs>
-    <linearGradient id="g1" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0B0B0E"/>
-      <stop offset="100%" stop-color="#1C140F"/>
+    <linearGradient id="et-bg" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="60%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
     </linearGradient>
-    <linearGradient id="a1" x1="60" y1="120" x2="460" y2="280" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F5B800"/>
+    <linearGradient id="et-accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F59E0B"/>
       <stop offset="100%" stop-color="#EA580C"/>
     </linearGradient>
   </defs>
-  <rect width="800" height="500" fill="url(#g1)"/>
-  <!-- Browser chrome -->
-  <rect x="28" y="24" width="744" height="452" rx="18" fill="#141318" stroke="#FFFFFF" stroke-opacity="0.14"/>
-  <rect x="28" y="24" width="744" height="40" rx="18" fill="#0E0D11"/>
-  <circle cx="54" cy="44" r="5.5" fill="#EF4444" fill-opacity="0.8"/>
-  <circle cx="74" cy="44" r="5.5" fill="#F59E0B" fill-opacity="0.8"/>
-  <circle cx="94" cy="44" r="5.5" fill="#10B981" fill-opacity="0.8"/>
-  <rect x="240" y="34" width="320" height="20" rx="10" fill="#FFFFFF" fill-opacity="0.06"/>
-  <text x="400" y="48" text-anchor="middle" fill="#94A3B8" font-family="monospace" font-size="11">etechglobalsolution.com</text>
-  <!-- Top Nav -->
-  <rect x="58" y="84" width="120" height="18" rx="4" fill="#F8FAFC" fill-opacity="0.9"/>
-  <rect x="330" y="87" width="44" height="10" rx="5" fill="#94A3B8" fill-opacity="0.5"/>
-  <rect x="392" y="87" width="54" height="10" rx="5" fill="#94A3B8" fill-opacity="0.5"/>
-  <rect x="464" y="87" width="50" height="10" rx="5" fill="#94A3B8" fill-opacity="0.5"/>
-  <rect x="532" y="87" width="48" height="10" rx="5" fill="#94A3B8" fill-opacity="0.5"/>
-  <rect x="642" y="80" width="100" height="26" rx="13" fill="url(#a1)"/>
-  <!-- Hero -->
-  <rect x="58" y="132" width="150" height="22" rx="11" fill="#F5B800" fill-opacity="0.22" stroke="#F5B800" stroke-opacity="0.5"/>
-  <text x="133" y="147" text-anchor="middle" fill="#FDE047" font-family="sans-serif" font-size="10" font-weight="600">UAE · INDIA · USA</text>
-  <text x="58" y="192" fill="#F8FAFC" font-family="sans-serif" font-size="26" font-weight="700">Enterprise IT Training &amp;</text>
-  <text x="58" y="224" fill="url(#a1)" font-family="sans-serif" font-size="26" font-weight="700">Global Consultancy</text>
-  <rect x="58" y="244" width="320" height="10" rx="5" fill="#94A3B8" fill-opacity="0.35"/>
-  <rect x="58" y="262" width="265" height="10" rx="5" fill="#94A3B8" fill-opacity="0.25"/>
-  <rect x="58" y="292" width="132" height="36" rx="10" fill="url(#a1)"/>
-  <rect x="204" y="292" width="132" height="36" rx="10" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.16"/>
-  <!-- Course Category Cards -->
-  <rect x="442" y="132" width="300" height="196" rx="14" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.12"/>
-  <text x="462" y="160" fill="#F8FAFC" font-family="sans-serif" font-size="13" font-weight="600">Course Catalog &amp; Enquiry</text>
-  <rect x="462" y="178" width="122" height="60" rx="10" fill="#F5B800" fill-opacity="0.14" stroke="#F5B800" stroke-opacity="0.35"/>
-  <rect x="600" y="178" width="122" height="60" rx="10" fill="#EA580C" fill-opacity="0.14" stroke="#EA580C" stroke-opacity="0.35"/>
-  <rect x="462" y="250" width="122" height="60" rx="10" fill="#FFFFFF" fill-opacity="0.05"/>
-  <rect x="600" y="250" width="122" height="60" rx="10" fill="#FFFFFF" fill-opacity="0.05"/>
-  <!-- Bottom bar cards -->
-  <rect x="58" y="356" width="212" height="92" rx="12" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.1"/>
-  <rect x="294" y="356" width="212" height="92" rx="12" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.1"/>
-  <rect x="530" y="356" width="212" height="92" rx="12" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.1"/>
-  <text x="76" y="388" fill="#EA580C" font-family="sans-serif" font-size="12" font-weight="600">Multi-level Navigation</text>
-  <text x="76" y="410" fill="#94A3B8" font-family="sans-serif" font-size="11">Categories &amp; Detail Pages</text>
-  <text x="312" y="388" fill="#F5B800" font-family="sans-serif" font-size="12" font-weight="600">Brochure Downloads</text>
-  <text x="312" y="410" fill="#94A3B8" font-family="sans-serif" font-size="11">Lead Capture Popups</text>
-  <text x="548" y="388" fill="#F59E0B" font-family="sans-serif" font-size="12" font-weight="600">Webinars &amp; Careers</text>
-  <text x="548" y="410" fill="#94A3B8" font-family="sans-serif" font-size="11">WordPress + Elementor</text>
+  <rect width="800" height="500" fill="url(#et-bg)"/>
+  <!-- Clean top navbar cleared below badge line -->
+  <rect x="0" y="0" width="800" height="62" fill="#0B1120"/>
+  <text x="400" y="38" text-anchor="middle" fill="#94A3B8" font-family="sans-serif" font-size="12" font-weight="600">etechglobalsolution.com · IT Training &amp; Global Consulting</text>
+  <!-- Hero Section -->
+  <rect x="40" y="84" width="168" height="26" rx="13" fill="#F59E0B" fill-opacity="0.18" stroke="#F59E0B" stroke-opacity="0.5"/>
+  <text x="124" y="101" text-anchor="middle" fill="#FCD34D" font-family="sans-serif" font-size="11" font-weight="700">UAE · INDIA · USA</text>
+  <text x="40" y="152" fill="#FFFFFF" font-family="sans-serif" font-size="30" font-weight="800">Enterprise IT Training &amp;</text>
+  <text x="40" y="188" fill="#FBBF24" font-family="sans-serif" font-size="30" font-weight="800">Global Tech Consultancy</text>
+  <text x="40" y="218" fill="#CBD5E1" font-family="sans-serif" font-size="13">Corporate upskilling, cloud certifications, and talent advisory across 3 regions.</text>
+  <!-- CTA Buttons -->
+  <rect x="40" y="244" width="154" height="40" rx="10" fill="url(#et-accent)"/>
+  <text x="117" y="269" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="13" font-weight="700">Explore Programs</text>
+  <rect x="208" y="244" width="162" height="40" rx="10" fill="#1E293B" stroke="#475569"/>
+  <text x="289" y="269" text-anchor="middle" fill="#F8FAFC" font-family="sans-serif" font-size="13" font-weight="600">Download Brochure</text>
+  <!-- Right Feature Panel -->
+  <rect x="456" y="84" width="304" height="210" rx="16" fill="#FFFFFF"/>
+  <text x="478" y="114" fill="#0F172A" font-family="sans-serif" font-size="14" font-weight="800">Core Training Divisions</text>
+  <rect x="478" y="130" width="124" height="66" rx="10" fill="#FEF3C7"/>
+  <text x="490" y="154" fill="#92400E" font-family="sans-serif" font-size="12" font-weight="700">Cloud &amp; DevOps</text>
+  <text x="490" y="174" fill="#78350F" font-family="sans-serif" font-size="10">AWS · Azure · GCP</text>
+  <rect x="614" y="130" width="124" height="66" rx="10" fill="#FFEDD5"/>
+  <text x="626" y="154" fill="#9A3412" font-family="sans-serif" font-size="12" font-weight="700">Cybersecurity</text>
+  <text x="626" y="174" fill="#7C2D12" font-family="sans-serif" font-size="10">SOC · CEH · ISO</text>
+  <rect x="478" y="208" width="124" height="66" rx="10" fill="#EFF6FF"/>
+  <text x="490" y="232" fill="#1E40AF" font-family="sans-serif" font-size="12" font-weight="700">Data &amp; AI</text>
+  <text x="490" y="252" fill="#1E3A8A" font-family="sans-serif" font-size="10">Analytics · GenAI</text>
+  <rect x="614" y="208" width="124" height="66" rx="10" fill="#ECFDF5"/>
+  <text x="626" y="232" fill="#065F46" font-family="sans-serif" font-size="12" font-weight="700">IT Governance</text>
+  <text x="626" y="252" fill="#064E3B" font-family="sans-serif" font-size="10">ITIL · PMP · Scrum</text>
+  <!-- Bottom Feature Cards -->
+  <rect x="40" y="322" width="224" height="142" rx="14" fill="#1E293B" stroke="#334155"/>
+  <rect x="58" y="340" width="44" height="6" rx="3" fill="#F59E0B"/>
+  <text x="58" y="370" fill="#FFFFFF" font-family="sans-serif" font-size="15" font-weight="700">Multi-Country Catalog</text>
+  <text x="58" y="394" fill="#CBD5E1" font-family="sans-serif" font-size="12">Categorized enterprise course</text>
+  <text x="58" y="412" fill="#CBD5E1" font-family="sans-serif" font-size="12">trees with regional hubs.</text>
+  <text x="58" y="442" fill="#FBBF24" font-family="sans-serif" font-size="11" font-weight="700">WordPress · Elementor</text>
+
+  <rect x="288" y="322" width="224" height="142" rx="14" fill="#1E293B" stroke="#334155"/>
+  <rect x="306" y="340" width="44" height="6" rx="3" fill="#38BDF8"/>
+  <text x="306" y="370" fill="#FFFFFF" font-family="sans-serif" font-size="15" font-weight="700">Brochure Lead Gates</text>
+  <text x="306" y="394" fill="#CBD5E1" font-family="sans-serif" font-size="12">Interactive enquiry popups and</text>
+  <text x="306" y="412" fill="#CBD5E1" font-family="sans-serif" font-size="12">instant PDF curriculum access.</text>
+  <text x="306" y="442" fill="#38BDF8" font-family="sans-serif" font-size="11" font-weight="700">Lead Capture · Popups</text>
+
+  <rect x="536" y="322" width="224" height="142" rx="14" fill="#1E293B" stroke="#334155"/>
+  <rect x="554" y="340" width="44" height="6" rx="3" fill="#34D399"/>
+  <text x="554" y="370" fill="#FFFFFF" font-family="sans-serif" font-size="15" font-weight="700">Webinars &amp; Careers</text>
+  <text x="554" y="394" fill="#CBD5E1" font-family="sans-serif" font-size="12">Live session schedules, events,</text>
+  <text x="554" y="412" fill="#CBD5E1" font-family="sans-serif" font-size="12">and global trainer onboarding.</text>
+  <text x="554" y="442" fill="#34D399" font-family="sans-serif" font-size="11" font-weight="700">Custom Forms · SEO</text>
 </svg>

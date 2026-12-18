@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { Briefcase, Download, MapPin, Sparkles } from 'lucide-react';
 import { GlassCard } from '../components/GlassCard';
 import { GradientButton } from '../components/GradientButton';
@@ -33,13 +32,7 @@ export const AboutSection: React.FC = () => {
 
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Image Card */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '80px' }}
-            transition={{ duration: 0.4 }}
-            className="lg:col-span-5"
-          >
+          <div className="lg:col-span-5">
             <GlassCard padding="p-3" className="max-w-md mx-auto">
               <div className="relative aspect-[4/4.4] rounded-2xl overflow-hidden bg-[#0E0E12] border border-white/10">
                 <img
@@ -47,7 +40,9 @@ export const AboutSection: React.FC = () => {
                   alt="Aryan Hans"
                   width={720}
                   height={900}
+                  loading="eager"
                   decoding="async"
+                  fetchPriority="low"
                   onError={() => setImgFallback(true)}
                   className="w-full h-full object-cover object-top"
                 />
@@ -62,16 +57,10 @@ export const AboutSection: React.FC = () => {
                 </div>
               </div>
             </GlassCard>
-          </motion.div>
+          </div>
 
           {/* Right Narrative & Highlights */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.5 }}
-            className="lg:col-span-7"
-          >
+          <div className="lg:col-span-7">
             <GlassCard padding="p-7 sm:p-8" hoverEffect={false}>
               <div className="space-y-4 text-base text-[var(--text-secondary)] leading-relaxed">
                 {about.paragraphs.map((paragraph, index) => (
@@ -126,7 +115,7 @@ export const AboutSection: React.FC = () => {
                 </GradientButton>
               </div>
             </GlassCard>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

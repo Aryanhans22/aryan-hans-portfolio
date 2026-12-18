@@ -47,7 +47,7 @@ export const PortfolioPage: React.FC = () => {
     }
     const timer = window.setTimeout(() => {
       setIsLoading(false);
-    }, 180);
+    }, 80);
     return () => window.clearTimeout(timer);
   }, [data.settings.loadingAnimationEnabled]);
 

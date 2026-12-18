@@ -1,7 +1,7 @@
 import { PortfolioData } from '../types/portfolio';
 
 export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
-  version: 4,
+  version: 5,
   lastSavedAt: new Date().toISOString(),
   settings: {
     siteName: 'ARYAN HANS',
@@ -1049,7 +1049,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-proj-divinegrace',
       name: 'Divine Grace India Preview',
-      url: '/images/project-divinegrace.svg',
+      url: '/images/project-divinegrace.webp',
       category: 'project',
       alt: 'Divine Grace India WooCommerce and automation workflow preview',
       createdAt: '2026-01-01T00:00:00.000Z',
@@ -1058,7 +1058,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-proj-drcalm',
       name: 'Drcalm.world Preview',
-      url: '/images/project-drcalm.svg',
+      url: '/images/project-drcalm.webp',
       category: 'project',
       alt: 'Drcalm.world GoHighLevel website and CRM funnel preview',
       createdAt: '2026-01-01T00:00:00.000Z',
@@ -1247,7 +1247,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-lp-moxsh-seminar',
       name: 'MoxshLife Inner Peace Seminar Preview',
-      url: '/images/lp-moxsh-seminar.svg',
+      url: '/images/lp-moxsh-seminar.webp',
       category: 'project',
       alt: 'Reiki Inner Peace seminar WordPress landing page preview',
       createdAt: '2026-12-15T00:00:00.000Z',
@@ -1265,7 +1265,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-proj-safarbuddy',
       name: 'The Safar Buddy Preview',
-      url: '/images/project-safarbuddy.svg',
+      url: '/images/project-safarbuddy.webp',
       category: 'project',
       alt: 'The Safar Buddy travel and booking platform preview',
       createdAt: '2026-12-01T00:00:00.000Z',

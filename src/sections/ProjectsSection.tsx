@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { Globe, Layers, Rocket, Search } from 'lucide-react';
 import { ProjectCard } from '../components/ProjectCard';
 import { SectionHeading } from '../components/SectionHeading';
@@ -60,7 +60,7 @@ const ProjectSubGrid: React.FC<ProjectSubGridProps> = ({
 );
 
 export const ProjectsSection: React.FC = () => {
-  const { data } = usePortfolio();
+  const { data, resolveMediaUrl } = usePortfolio();
   const [selectedCategory, setSelectedCategory] = useState<ProjectFilterOption>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
@@ -72,6 +72,48 @@ export const ProjectsSection: React.FC = () => {
         .sort((a, b) => a.order - b.order),
     [data.projects],
   );
+
+  // Warm below-the-fold project thumbnails in idle time after initial load so scroll reveals instantly
+  useEffect(() => {
+    const urls = visibleProjects
+      .slice(3)
+      .map((p) => resolveMediaUrl(p.imageId, '/images/project-etech.svg'))
+      .filter(Boolean);
+    if (urls.length === 0) return;
+
+    let cancelled = false;
+    let timerId = 0;
+
+    const prefetchRemaining = () => {
+      if (cancelled) return;
+      for (const src of urls) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+      }
+    };
+
+    const schedule = () => {
+      const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+      if (ric) {
+        ric(prefetchRemaining, { timeout: 1200 });
+      } else {
+        timerId = window.setTimeout(prefetchRemaining, 250);
+      }
+    };
+
+    if (document.readyState === 'complete') {
+      timerId = window.setTimeout(schedule, 150);
+    } else {
+      window.addEventListener('load', schedule, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('load', schedule);
+      if (timerId) window.clearTimeout(timerId);
+    };
+  }, [visibleProjects, resolveMediaUrl]);
 
   const categoryCounts = useMemo(() => {
     let websites = 0;
