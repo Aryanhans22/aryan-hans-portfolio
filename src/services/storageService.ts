@@ -43,6 +43,34 @@ export interface StorageDiagnostics {
   cloudMediaCount: number;
 }
 
+const LEGACY_IMAGE_UPGRADES: Record<string, string> = {
+  '/images/aryan-hero.jpg': '/images/aryan-hero.webp',
+  '/images/aryan-about.jpg': '/images/aryan-about.webp',
+  '/images/lp-allinonefunnel.png': '/images/lp-allinonefunnel.webp',
+  '/images/lp-coachtra.png': '/images/lp-coachtra.webp',
+  '/images/lp-drsumathi.png': '/images/lp-drsumathi.webp',
+  '/images/lp-giftpackaging.png': '/images/lp-giftpackaging.webp',
+  '/images/lp-golfcarts.png': '/images/lp-golfcarts.webp',
+  '/images/lp-moxsh-camp.png': '/images/lp-moxsh-camp.webp',
+  '/images/lp-moxsh-martial.png': '/images/lp-moxsh-martial.webp',
+  '/images/lp-shailendra.png': '/images/lp-shailendra.webp',
+  '/images/lp-upgradeskill.png': '/images/lp-upgradeskill.webp',
+  '/images/lp-vqube.png': '/images/lp-vqube.webp',
+  '/images/project-basarmir.png': '/images/project-basarmir.webp',
+  '/images/project-basarmir.svg': '/images/project-basarmir.webp',
+  '/images/project-coachlovenia.png': '/images/project-coachlovenia.webp',
+  '/images/project-coachswarna.png': '/images/project-coachswarna.webp',
+  '/images/project-digiocraft.png': '/images/project-digiocraft.webp',
+  '/images/project-drjaydev.png': '/images/project-drjaydev.webp',
+  '/images/project-sevahealthcare.png': '/images/project-sevahealthcare.webp',
+};
+
+function upgradeLegacyImageUrl(url: unknown): string | unknown {
+  if (typeof url !== 'string') return url;
+  const basePath = url.split('?')[0];
+  return LEGACY_IMAGE_UPGRADES[basePath] ?? url;
+}
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -74,6 +102,34 @@ export function sanitizePortfolioData(raw: unknown): PortfolioData {
   let projects = Array.isArray(raw.projects) ? raw.projects : def.projects;
   let media = Array.isArray(raw.media) && raw.media.length > 0 ? raw.media : def.media;
 
+  // Always strip the deprecated "Client Landing Pages" placeholder project & upgrade legacy PNG/JPG media paths
+  projects = projects.filter((p) => {
+    if (!isPlainObject(p)) return false;
+    if (p.id === 'proj-landingpages') return false;
+    if (typeof p.title === 'string' && p.title.trim().toLowerCase() === 'client landing pages') {
+      return false;
+    }
+    return true;
+  });
+
+  media = media
+    .filter((m) => {
+      if (!isPlainObject(m)) return false;
+      if (m.id === 'media-proj-landingpages' || m.url === '/images/project-landingpages.svg') {
+        return false;
+      }
+      return true;
+    })
+    .map((m) => {
+      if (isPlainObject(m) && typeof m.url === 'string') {
+        const nextUrl = upgradeLegacyImageUrl(m.url);
+        if (nextUrl !== m.url) {
+          return { ...m, url: nextUrl };
+        }
+      }
+      return m;
+    });
+
   // Non-destructively merge newly shipped built-in projects/media for older cached versions
   if (rawVersion < def.version) {
     const existingProjectIds = new Set(
@@ -102,19 +158,6 @@ export function sanitizePortfolioData(raw: unknown): PortfolioData {
     });
     if (additions.length > 0) {
       projects = [...projects, ...additions];
-    }
-
-    if (rawVersion < 3) {
-      media = media.map((m) => {
-        if (
-          isPlainObject(m) &&
-          m.id === 'media-proj-basarmir' &&
-          m.url === '/images/project-basarmir.svg'
-        ) {
-          return { ...m, url: '/images/project-basarmir.png' };
-        }
-        return m;
-      });
     }
 
     const existingMediaIds = new Set(

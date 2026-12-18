@@ -16,8 +16,14 @@ export function useSmoothScroll(enabled = true) {
       return;
     }
 
+    // Native touch scrolling on mobile/tablets is already hardware-accelerated without RAF overhead
+    if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches) {
+      lenisRef.current = null;
+      return;
+    }
+
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 0.85,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       touchMultiplier: 1.4,
@@ -27,7 +33,9 @@ export function useSmoothScroll(enabled = true) {
 
     let rafId = 0;
     const raf = (time: number) => {
-      lenis.raf(time);
+      if (!document.hidden) {
+        lenis.raf(time);
+      }
       rafId = window.requestAnimationFrame(raf);
     };
     rafId = window.requestAnimationFrame(raf);

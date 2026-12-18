@@ -1,7 +1,7 @@
 import { PortfolioData } from '../types/portfolio';
 
 export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
-  version: 3,
+  version: 4,
   lastSavedAt: new Date().toISOString(),
   settings: {
     siteName: 'ARYAN HANS',
@@ -806,28 +806,6 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       visible: true,
       order: 28,
     },
-    {
-      id: 'proj-landingpages',
-      title: 'Rahul Awasthi — VSL Landing Page',
-      category: 'WordPress & GHL Landing Page',
-      filterGroup: 'Funnel & Landing Pages',
-      date: 'October 2024 – Present',
-      technologies: ['WordPress', 'Elementor', 'GoHighLevel'],
-      liveUrl: 'https://landing.therahulawasthi.com/landing-page-vsl-2/',
-      shortDescription:
-        'High-converting VSL & webinar registration landing page integrated with GoHighLevel forms and automated client follow-ups.',
-      fullDescription:
-        'Created a responsive, SEO-optimized VSL and lead-generation landing page with embedded GoHighLevel forms, conversion-focused CTAs, and automated client follow-up workflows.',
-      highlights: [
-        'High-converting VSL page architecture with clear CTA progression',
-        'GoHighLevel form embedding & automated follow-up sequences',
-        'Fast-loading WordPress + Elementor implementation',
-      ],
-      imageId: 'media-proj-landingpages',
-      featured: true,
-      visible: true,
-      order: 29,
-    },
   ],
   education: [
     {
@@ -1035,7 +1013,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-profile-hero',
       name: 'Aryan Hans Studio Portrait (Hero)',
-      url: '/images/aryan-hero.jpg',
+      url: '/images/aryan-hero.webp',
       category: 'profile',
       alt: 'Aryan Hans — GoHighLevel & WordPress Developer studio portrait',
       createdAt: '2026-12-07T00:00:00.000Z',
@@ -1044,7 +1022,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-profile-about',
       name: 'Aryan Hans Studio Portrait (About)',
-      url: '/images/aryan-about.jpg?v=2',
+      url: '/images/aryan-about.webp',
       category: 'profile',
       alt: 'Aryan Hans — smiling studio portrait',
       createdAt: '2026-12-07T00:00:00.000Z',
@@ -1089,7 +1067,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-proj-drjaydev',
       name: 'Dr. Jaydev Panchawagh Preview',
-      url: '/images/project-drjaydev.png',
+      url: '/images/project-drjaydev.webp',
       category: 'project',
       alt: 'Dr. Jaydev Panchawagh neurosurgeon GoHighLevel website preview',
       createdAt: '2026-12-08T00:00:00.000Z',
@@ -1098,7 +1076,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-proj-basarmir',
       name: 'BasarMir.com Preview',
-      url: '/images/project-basarmir.png',
+      url: '/images/project-basarmir.webp',
       category: 'project',
       alt: 'BasarMir.com SEO specialist WordPress website preview',
       createdAt: '2026-12-15T00:00:00.000Z',
@@ -1107,7 +1085,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-proj-digiocraft',
       name: 'DigioCraft Preview',
-      url: '/images/project-digiocraft.png',
+      url: '/images/project-digiocraft.webp',
       category: 'project',
       alt: 'DigioCraft GoHighLevel storefront and course platform preview',
       createdAt: '2026-12-15T00:00:00.000Z',
@@ -1116,7 +1094,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-proj-coachswarna',
       name: 'Coach Swarna Preview',
-      url: '/images/project-coachswarna.png',
+      url: '/images/project-coachswarna.webp',
       category: 'project',
       alt: 'Coach Swarna GoHighLevel coaching website preview',
       createdAt: '2026-12-15T00:00:00.000Z',
@@ -1125,7 +1103,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-proj-coachlovenia',
       name: 'Coach Lovenia Preview',
-      url: '/images/project-coachlovenia.png',
+      url: '/images/project-coachlovenia.webp',
       category: 'project',
       alt: 'Coach Lovenia WordPress coaching website preview',
       createdAt: '2026-12-15T00:00:00.000Z',
@@ -1134,7 +1112,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-proj-sevahealthcare',
       name: 'Seva Health Care Preview',
-      url: '/images/project-sevahealthcare.png',
+      url: '/images/project-sevahealthcare.webp',
       category: 'project',
       alt: 'Seva Health Care WordPress healthcare services preview',
       createdAt: '2026-12-15T00:00:00.000Z',
@@ -1143,7 +1121,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-lp-allinonefunnel',
       name: 'All In One Funnel LP Preview',
-      url: '/images/lp-allinonefunnel.png',
+      url: '/images/lp-allinonefunnel.webp',
       category: 'project',
       alt: 'All In One Funnel GoHighLevel landing page preview',
       createdAt: '2026-12-15T00:00:00.000Z',
@@ -1152,7 +1130,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-lp-coachtra',
       name: 'Coach TRA Funnel Preview',
-      url: '/images/lp-coachtra.png',
+      url: '/images/lp-coachtra.webp',
       category: 'project',
       alt: 'Coach TRA 6-Figure coaching GoHighLevel funnel preview',
       createdAt: '2026-12-15T00:00:00.000Z',
@@ -1161,7 +1139,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-lp-drsumathi',
       name: 'Dr. Sumathi NLP Certification Preview',
-      url: '/images/lp-drsumathi.png',
+      url: '/images/lp-drsumathi.webp',
       category: 'project',
       alt: 'Dr. Sumathi NLP certification GoHighLevel landing page preview',
       createdAt: '2026-12-15T00:00:00.000Z',
@@ -1179,7 +1157,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-lp-shailendra',
       name: 'Acharya Shailendra Webinar Preview',
-      url: '/images/lp-shailendra.png',
+      url: '/images/lp-shailendra.webp',
       category: 'project',
       alt: 'Bhrigu Nandi Nadi astrology webinar WordPress landing page preview',
       createdAt: '2026-12-15T00:00:00.000Z',
@@ -1188,7 +1166,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-lp-golfcarts',
       name: 'Wheelchair Golf Carts Preview',
-      url: '/images/lp-golfcarts.png',
+      url: '/images/lp-golfcarts.webp',
       category: 'project',
       alt: 'PHED Mobility wheelchair accessible golf carts WordPress landing page preview',
       createdAt: '2026-12-15T00:00:00.000Z',
@@ -1197,7 +1175,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-lp-giftpackaging',
       name: 'Gift Packaging India Webinar Preview',
-      url: '/images/lp-giftpackaging.png',
+      url: '/images/lp-giftpackaging.webp',
       category: 'project',
       alt: 'Gift Packaging India webinar WordPress landing page preview',
       createdAt: '2026-12-15T00:00:00.000Z',
@@ -1233,7 +1211,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-lp-upgradeskill',
       name: 'Upgrade Skill MS Excel Webinar Preview',
-      url: '/images/lp-upgradeskill.png',
+      url: '/images/lp-upgradeskill.webp',
       category: 'project',
       alt: 'Upgrade Skill MS Excel webinar WordPress landing page preview',
       createdAt: '2026-12-15T00:00:00.000Z',
@@ -1242,7 +1220,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-lp-vqube',
       name: 'VQube Fitness Webinar Preview',
-      url: '/images/lp-vqube.png',
+      url: '/images/lp-vqube.webp',
       category: 'project',
       alt: 'VQube Fitness fat loss webinar WordPress landing page preview',
       createdAt: '2026-12-15T00:00:00.000Z',
@@ -1260,7 +1238,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-lp-moxsh-camp',
       name: 'MoxshLife Martial Arts Camp Preview',
-      url: '/images/lp-moxsh-camp.png',
+      url: '/images/lp-moxsh-camp.webp',
       category: 'project',
       alt: '4-Day Martial Arts residential camp WordPress landing page preview',
       createdAt: '2026-12-15T00:00:00.000Z',
@@ -1278,7 +1256,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'media-lp-moxsh-martial',
       name: 'MoxshLife Keimoudo Consultation Preview',
-      url: '/images/lp-moxsh-martial.png',
+      url: '/images/lp-moxsh-martial.webp',
       category: 'project',
       alt: 'Keimoudo martial arts consultation WordPress landing page preview',
       createdAt: '2026-12-15T00:00:00.000Z',
@@ -1299,15 +1277,6 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       url: '/images/project-aurolingua.svg',
       category: 'project',
       alt: 'Aurolingua Career European job portal preview',
-      createdAt: '2026-01-01T00:00:00.000Z',
-      isDefault: true,
-    },
-    {
-      id: 'media-proj-landingpages',
-      name: 'Client Landing Pages Preview',
-      url: '/images/project-landingpages.svg',
-      category: 'project',
-      alt: 'Client Landing Pages & VSL funnels preview',
       createdAt: '2026-01-01T00:00:00.000Z',
       isDefault: true,
     },

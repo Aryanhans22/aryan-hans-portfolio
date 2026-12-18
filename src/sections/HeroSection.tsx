@@ -30,8 +30,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigateTarget }) =>
     .filter((s) => s.visible && isValidUrl(s.url))
     .sort((a, b) => a.order - b.order);
 
-  const profileUrl = resolveMediaUrl(hero.profileImageId, '/images/aryan-hero.jpg');
+  const [imgSrcFallback, setImgSrcFallback] = React.useState(false);
+  const profileUrl = imgSrcFallback
+    ? '/images/profile-avatar.svg'
+    : resolveMediaUrl(hero.profileImageId, '/images/aryan-hero.webp');
   const shouldAnimate = !prefersReduced && data.theme.animationIntensity !== 'minimal';
+
+  React.useEffect(() => {
+    setImgSrcFallback(false);
+  }, [hero.profileImageId]);
 
   return (
     <section id="home" className="relative pt-22 sm:pt-24 pb-20 sm:pb-24 overflow-hidden">
@@ -219,6 +226,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigateTarget }) =>
                     <img
                       src={profileUrl}
                       alt={settings.siteName}
+                      width={720}
+                      height={900}
+                      loading="eager"
+                      decoding="async"
+                      fetchPriority="high"
+                      onError={() => setImgSrcFallback(true)}
                       className="w-full h-full object-cover object-top"
                     />
                   </div>

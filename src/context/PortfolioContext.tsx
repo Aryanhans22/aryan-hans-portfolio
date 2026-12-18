@@ -619,7 +619,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   );
 
   const resolveMediaUrl = useCallback(
-    (mediaId: string, fallbackUrl = '/images/aryan-hero.jpg'): string => {
+    (mediaId: string, fallbackUrl = '/images/aryan-hero.webp'): string => {
       const asset = resolveMediaAsset(mediaId);
       return asset?.url || fallbackUrl;
     },

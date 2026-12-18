@@ -9,14 +9,14 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ logoText }) => {
   return (
     <motion.div
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.45, ease: 'easeInOut' } }}
-      className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-[#070605]"
+      exit={{ opacity: 0, transition: { duration: 0.22, ease: 'easeOut' } }}
+      className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-[#070605] pointer-events-none"
     >
       <div aria-hidden="true" className="absolute inset-0 grain-overlay" />
       <motion.div
-        initial={{ opacity: 0, scale: 0.94, y: 10 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
+        initial={{ opacity: 0.6, scale: 0.98 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.18 }}
         className="relative z-10 flex flex-col items-center gap-3 text-center px-6"
       >
         <span className="font-poster text-5xl sm:text-6xl gold-type tracking-wider">
@@ -28,7 +28,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ logoText }) => {
           <motion.div
             initial={{ x: '-100%' }}
             animate={{ x: '0%' }}
-            transition={{ duration: 0.55, ease: 'easeOut' }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
             className="h-full w-full bg-gradient-to-r from-[#f7cf6a] via-[#e5a220] to-[#c98a10]"
           />
         </div>

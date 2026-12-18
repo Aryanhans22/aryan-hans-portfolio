@@ -96,19 +96,17 @@
     color-mix(in srgb, var(--bg-secondary) 94%, rgba(255, 255, 255, 0.03)) 0%,
     color-mix(in srgb, var(--bg-primary) 94%, transparent) 100%
   );
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
   border: 1px solid var(--glass-border);
   border-radius: var(--card-radius);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
-    0 20px 50px -24px rgba(0, 0, 0, 0.8);
+    0 18px 40px -24px rgba(0, 0, 0, 0.78);
 }
 
 .glass-surface-strong {
-  background: rgba(20, 16, 11, 0.82);
-  backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(150%);
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(150%);
+  background: rgba(20, 16, 11, 0.88);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
@@ -119,8 +117,6 @@
   background:
     radial-gradient(100% 90% at 80% 35%, rgba(229, 162, 32, 0.18) 0%, rgba(43, 26, 9, 0.42) 45%, rgba(13, 11, 9, 0.96) 85%),
     var(--bg-secondary);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(229, 162, 32, 0.22);
   border-radius: 28px;
   box-shadow:
@@ -165,17 +161,18 @@
   left: 120%;
 }
 
-/* SVG Noise Texture */
+/* Lightweight CSS dot grain (avoids full-viewport SVG feTurbulence filter repaint cost) */
 .grain-overlay {
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  opacity: 0.08;
-  mix-blend-mode: soft-light;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 0.6px, transparent 0.6px);
+  background-size: 4px 4px;
+  opacity: 0.14;
 }
 
 .grain-light {
-  opacity: 0.045;
-  mix-blend-mode: multiply;
+  background-image: radial-gradient(rgba(13, 11, 9, 0.12) 0.6px, transparent 0.6px);
+  background-size: 4px 4px;
+  opacity: 0.14;
 }
 
 /* DietDynamo Final Amber Radial Burst CTA */

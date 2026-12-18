@@ -79,6 +79,15 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                 <img
                   src={resolveMediaUrl(project.imageId, '/images/project-etech.svg')}
                   alt={project.title}
+                  width={960}
+                  height={600}
+                  decoding="async"
+                  onError={(e) => {
+                    if (!e.currentTarget.dataset.fallbackApplied) {
+                      e.currentTarget.dataset.fallbackApplied = '1';
+                      e.currentTarget.src = '/images/project-etech.svg';
+                    }
+                  }}
                   className="w-full h-auto min-h-full block object-cover object-top"
                 />
               </div>

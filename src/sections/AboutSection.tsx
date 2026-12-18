@@ -10,10 +10,17 @@ import { triggerResumeDownload } from '../utils/fileUtils';
 export const AboutSection: React.FC = () => {
   const { data, resolveMediaUrl } = usePortfolio();
   const { about, resume, settings } = data;
+  const [imgFallback, setImgFallback] = React.useState(false);
+
+  React.useEffect(() => {
+    setImgFallback(false);
+  }, [about.profileImageId]);
 
   if (!settings.sectionVisibility.about || !about.visible) return null;
 
-  const profileUrl = resolveMediaUrl(about.profileImageId, '/images/aryan-about.jpg?v=2');
+  const profileUrl = imgFallback
+    ? '/images/profile-avatar.svg'
+    : resolveMediaUrl(about.profileImageId, '/images/aryan-about.webp');
 
   return (
     <section id="about" className="py-16 sm:py-24">
@@ -29,8 +36,8 @@ export const AboutSection: React.FC = () => {
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.5 }}
+            viewport={{ once: true, margin: '80px' }}
+            transition={{ duration: 0.4 }}
             className="lg:col-span-5"
           >
             <GlassCard padding="p-3" className="max-w-md mx-auto">
@@ -38,7 +45,10 @@ export const AboutSection: React.FC = () => {
                 <img
                   src={profileUrl}
                   alt="Aryan Hans"
-                  loading="lazy"
+                  width={720}
+                  height={900}
+                  decoding="async"
+                  onError={() => setImgFallback(true)}
                   className="w-full h-full object-cover object-top"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0E]/90 via-transparent to-transparent" />

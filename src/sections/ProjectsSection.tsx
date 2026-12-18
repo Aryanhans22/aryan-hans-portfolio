@@ -1,7 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { Globe, Layers, Rocket, Search } from 'lucide-react';
 import { ProjectCard } from '../components/ProjectCard';
-import { ProjectModal } from '../components/ProjectModal';
 import { SectionHeading } from '../components/SectionHeading';
 import { usePortfolio } from '../context/PortfolioContext';
 import { ProjectItem } from '../types/portfolio';
@@ -10,6 +9,10 @@ import {
   ProjectFilterOption,
   resolveProjectFilterGroup,
 } from '../utils/fileUtils';
+
+const ProjectModal = lazy(() =>
+  import('../components/ProjectModal').then((mod) => ({ default: mod.ProjectModal })),
+);
 
 interface ProjectSubGridProps {
   id?: string;
@@ -223,7 +226,9 @@ export const ProjectsSection: React.FC = () => {
         )}
       </div>
 
-      <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
+      <Suspense fallback={null}>
+        <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
+      </Suspense>
     </section>
   );
 };

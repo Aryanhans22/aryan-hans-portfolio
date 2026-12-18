@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { ArrowRight, Download } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { triggerResumeDownload } from '../utils/fileUtils';
@@ -10,10 +9,17 @@ interface FinalCtaSectionProps {
 
 export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({ onNavigateTarget }) => {
   const { data, resolveMediaUrl } = usePortfolio();
+  const [imgFallback, setImgFallback] = React.useState(false);
+
+  React.useEffect(() => {
+    setImgFallback(false);
+  }, [data.hero.profileImageId]);
 
   if (!data.settings.sectionVisibility.finalCta) return null;
 
-  const portraitUrl = resolveMediaUrl(data.hero.profileImageId, '/images/aryan-hero.jpg');
+  const portraitUrl = imgFallback
+    ? '/images/profile-avatar.svg'
+    : resolveMediaUrl(data.hero.profileImageId, '/images/aryan-hero.webp');
 
   return (
     <section
@@ -32,18 +38,18 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({ onNavigateTarg
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] rounded-full border border-[#0d0b09]/15 pointer-events-none"
       />
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 0.5 }}
+      <div
         className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center"
       >
         <div className="w-24 h-24 rounded-3xl overflow-hidden border-2 border-[#0d0b09]/40 shadow-2xl mx-auto mb-7 bg-[#0d0b09]">
           <img
             src={portraitUrl}
             alt={data.settings.siteName}
+            width={720}
+            height={900}
             loading="lazy"
+            decoding="async"
+            onError={() => setImgFallback(true)}
             className="w-full h-full object-cover object-top"
           />
         </div>
@@ -82,7 +88,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({ onNavigateTarg
         <p className="mt-4 text-xs font-medium text-[#4d3307]">
           Direct response · {data.contact.email} · {data.contact.phone}
         </p>
-      </motion.div>
+      </div>
     </section>
   );
 };

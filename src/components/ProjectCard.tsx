@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Calendar, Eye, MousePointerClick, Star } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { ProjectItem } from '../types/portfolio';
@@ -23,11 +23,22 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onSele
 
   const [isHovered, setIsHovered] = useState(false);
   const [scrollDistance, setScrollDistance] = useState(0);
+  const [imgFallback, setImgFallback] = useState(false);
+
+  useEffect(() => {
+    setImgFallback(false);
+  }, [imageUrl]);
 
   const measureScroll = useCallback(() => {
     const container = containerRef.current;
     const img = imgRef.current;
     if (!container || !img || !img.naturalWidth || !img.naturalHeight) {
+      setScrollDistance(0);
+      return;
+    }
+
+    // Standard 16:10 captures do not need forced layout reflow or scroll panning
+    if (img.naturalHeight / img.naturalWidth <= 0.68) {
       setScrollDistance(0);
       return;
     }
@@ -42,35 +53,32 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onSele
   }, []);
 
   useEffect(() => {
-    measureScroll();
-    const container = containerRef.current;
-    if (!container || typeof ResizeObserver === 'undefined') return;
-
-    const observer = new ResizeObserver(() => measureScroll());
-    observer.observe(container);
-    return () => observer.disconnect();
+    if (imgRef.current?.complete) {
+      measureScroll();
+    }
   }, [imageUrl, measureScroll]);
 
   const isScrollable = scrollDistance > 0 && !prefersReduced;
   // Scroll speed ~260px/s down (readable pace), snappy 0.85s return back to hero on mouse leave
   const scrollDownDuration = Math.min(11, Math.max(2.4, scrollDistance / 260));
+  const resolvedSrc = imgFallback ? '/images/project-etech.svg' : imageUrl;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-50px' }}
-      transition={{ duration: 0.45, delay: Math.min(index * 0.06, 0.28) }}
-      className="h-full"
-    >
+    <div className="h-full">
       <GlassCard padding="p-0" className="h-full flex flex-col group">
         {/* Preview Thumbnail — shows hero/top by default; smoothly scrolls full LP on hover */}
         <div
           ref={containerRef}
           onClick={() => onSelect(project)}
-          onMouseEnter={() => setIsHovered(true)}
+          onMouseEnter={() => {
+            measureScroll();
+            setIsHovered(true);
+          }}
           onMouseLeave={() => setIsHovered(false)}
-          onFocus={() => setIsHovered(true)}
+          onFocus={() => {
+            measureScroll();
+            setIsHovered(true);
+          }}
           onBlur={() => setIsHovered(false)}
           role="button"
           tabIndex={0}
@@ -81,14 +89,19 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onSele
             }
           }}
           aria-label={`View details for ${project.title}`}
-          className="relative aspect-[16/10] w-full overflow-hidden bg-[#0A0A0D] border-b border-[var(--glass-border)] cursor-pointer"
+          className="relative aspect-[16/10] w-full overflow-hidden bg-[#12100d] border-b border-[var(--glass-border)] cursor-pointer"
         >
           <img
             ref={imgRef}
-            src={imageUrl}
+            src={resolvedSrc}
             alt={`${project.title} preview`}
-            loading="lazy"
+            width={960}
+            height={600}
+            loading="eager"
+            decoding="async"
+            fetchPriority={index < 3 ? 'auto' : 'low'}
             onLoad={measureScroll}
+            onError={() => setImgFallback(true)}
             style={
               isScrollable
                 ? {
@@ -196,6 +209,6 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onSele
           </div>
         </div>
       </GlassCard>
-    </motion.div>
+    </div>
   );
 };
