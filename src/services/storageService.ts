@@ -141,7 +141,7 @@ export function sanitizePortfolioData(raw: unknown): PortfolioData {
         .filter(Boolean),
     );
 
-    if (rawVersion < 3) {
+    if (rawVersion < 3 && existingProjectIds.has('proj-basarmir')) {
       projects = projects.map((p) => {
         if (isPlainObject(p) && p.id === 'proj-basarmir' && (!p.liveUrl || p.liveUrl === '')) {
           return { ...p, liveUrl: 'https://basarmir.com/' };

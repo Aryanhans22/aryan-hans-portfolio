@@ -43,12 +43,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigateTarget }) =>
   return (
     <section id="home" className="relative pt-22 sm:pt-24 pb-20 sm:pb-24 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Editorial Dark Studio Bento Canvas inspired by reference */}
-        <motion.div
+        {/* Editorial Dark Studio Bento Canvas */}
+        <div
           ref={frameRef}
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: 'easeOut' }}
           className="studio-frame relative overflow-hidden p-6 sm:p-9 lg:p-10"
         >
           {/* Warm Amber / Burnt Orange Atmospheric Backlight on right */}
@@ -268,7 +265,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigateTarget }) =>
               </div>
             )}
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
